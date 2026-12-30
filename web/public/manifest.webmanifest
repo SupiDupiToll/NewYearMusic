@@ -1,0 +1,17 @@
+{
+  "name": "Punktlandung – Musik auf den Punkt",
+  "short_name": "Punktlandung",
+  "description": "Lege Songs so auf einen Zeitpunkt, dass der richtige Moment genau dann klingt.",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0C1B2A",
+  "theme_color": "#0C1B2A",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

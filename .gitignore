@@ -1,0 +1,31 @@
+# Abhängigkeiten und Build-Ausgaben
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Lokale Arbeitsstände und Design-Werkzeuge (nicht Teil des Produkts)
+.skill-sources/
+.impeccable/
+docs/plans/
+*.local
+
+# macOS / Editoren
+.DS_Store
+.idea/
+.vscode/
+
+# Xcode
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcarchive

@@ -1,0 +1,136 @@
+import SwiftUI
+
+/// Wellenform-Auswahl der Zielmarke für den Einzelsong.
+/// Unterstützt Ziehen, ±1-Sekunden-Knöpfe und VoiceOver (`adjustableAction`).
+struct WaveformPicker: View {
+    let peaks: [Float]
+    let duration: TimeInterval
+    @Binding var markSeconds: TimeInterval
+
+    private var maxMark: TimeInterval {
+        max(0, duration - 0.05)
+    }
+
+    private var clampedMark: TimeInterval {
+        min(max(0, markSeconds), maxMark)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(CueFormat.clockWithTenths(clampedMark))
+                    .font(.system(.title2, design: .rounded, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.primary)
+                Text("von \(CueFormat.clock(duration))")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+
+            GeometryReader { geometry in
+                let width = max(1, geometry.size.width)
+                let markX = width * CGFloat(clampedMark / max(duration, 0.001))
+
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color(.tertiarySystemFill))
+
+                    Canvas { context, size in
+                        let count = max(peaks.count, 1)
+                        let usableHeight = max(1, size.height - 24)
+                        let centerY = size.height / 2
+                        let slot = size.width / CGFloat(count)
+                        let barWidth = max(1.5, slot * 0.62)
+                        let markerX = size.width * CGFloat(clampedMark / max(duration, 0.001))
+
+                        for index in 0..<count {
+                            let peak = CGFloat(peaks.isEmpty ? 0.08 : peaks[index])
+                            let halfHeight = max(2, peak * usableHeight / 2)
+                            let x = (CGFloat(index) + 0.5) * slot - barWidth / 2
+                            let rect = CGRect(x: x, y: centerY - halfHeight, width: barWidth, height: halfHeight * 2)
+                            let color: Color = (CGFloat(index) + 0.5) * slot <= markerX
+                                ? Color.signal
+                                : Color.secondary.opacity(0.45)
+                            context.fill(Path(roundedRect: rect, cornerRadius: barWidth / 2), with: .color(color))
+                        }
+
+                        var line = Path()
+                        line.move(to: CGPoint(x: markerX, y: 4))
+                        line.addLine(to: CGPoint(x: markerX, y: size.height - 4))
+                        context.stroke(line, with: .color(Color.signal), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        let knob = Path(ellipseIn: CGRect(x: markerX - 6, y: 3, width: 12, height: 12))
+                        context.fill(knob, with: .color(Color.signal))
+                        context.stroke(knob, with: .color(Color(.systemBackground)), lineWidth: 2)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .allowsHitTesting(false)
+
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { value in
+                                    let ratio = min(1, max(0, value.location.x / width))
+                                    markSeconds = min(maxMark, max(0, TimeInterval(ratio) * duration))
+                                }
+                        )
+                }
+                .frame(height: 112)
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Zielmarke im Song")
+                .accessibilityValue("\(CueFormat.clock(clampedMark)) von \(CueFormat.clock(duration))")
+                .accessibilityHint("Wische nach oben oder unten, um die Zielmarke in Ein-Sekunden-Schritten zu verschieben.")
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment:
+                        adjust(by: 1)
+                    case .decrement:
+                        adjust(by: -1)
+                    @unknown default:
+                        break
+                    }
+                }
+                .accessibilityAction(named: Text("Zielmarke eine Sekunde zurück")) { adjust(by: -1) }
+                .accessibilityAction(named: Text("Zielmarke eine Sekunde vor")) { adjust(by: 1) }
+                .onChange(of: duration) { _, newValue in
+                    let limit = max(0, newValue - 0.05)
+                    if markSeconds > limit {
+                        markSeconds = min(max(0, newValue * 0.5), limit)
+                    }
+                }
+            }
+            .frame(height: 112)
+
+            HStack(spacing: 12) {
+                Button {
+                    adjust(by: -1)
+                } label: {
+                    Label("−1 s", systemImage: "minus")
+                        .labelStyle(.titleAndIcon)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .disabled(clampedMark <= 0.001)
+                .accessibilityLabel("Zielmarke eine Sekunde zurück")
+
+                Button {
+                    adjust(by: 1)
+                } label: {
+                    Label("+1 s", systemImage: "plus")
+                        .labelStyle(.titleAndIcon)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+                .disabled(clampedMark >= maxMark - 0.001)
+                .accessibilityLabel("Zielmarke eine Sekunde vor")
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func adjust(by delta: TimeInterval) {
+        markSeconds = min(maxMark, max(0, clampedMark + delta))
+    }
+}
