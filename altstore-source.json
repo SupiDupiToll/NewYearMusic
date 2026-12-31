@@ -22,9 +22,17 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.4",
+          "date": "2026-12-31T15:25:00Z",
+          "localizedDescription": "Showcase finale now starts as soon as the countdown reaches zero: fireworks and the new year number appear even when the cue is not armed.",
+          "downloadURL": "https://github.com/SupiDupiToll/NewYearMusic/releases/download/v1.4/NYM.ipa",
+          "size": 2208179,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.3",
           "date": "2026-12-31T13:42:00Z",
-          "localizedDescription": "Showcase finale: larger countdown numbers with a pop animation on every change, seconds only in the last minute, and fireworks with the new year number when the cue finishes.",
+          "localizedDescription": "Showcase finale: larger countdown numbers with a pop animation on every change, seconds only in the last minute, and fireworks with the new year number when the countdown reaches zero.",
           "downloadURL": "https://github.com/SupiDupiToll/NewYearMusic/releases/download/v1.3/NYM.ipa",
           "size": 2208179,
           "minOSVersion": "17.0"

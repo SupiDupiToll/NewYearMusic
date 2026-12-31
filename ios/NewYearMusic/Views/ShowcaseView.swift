@@ -33,22 +33,22 @@ private struct ShowcaseScreen: View {
 
     var body: some View {
         let mode = StageMode.resolve(store: store, engine: engine, now: now)
-        let isFinished = mode.kind == .finished
+        let showFinale = mode.plan.map { now >= $0.targetAt } ?? false
 
         ZStack(alignment: .topTrailing) {
-            if isFinished {
+            if showFinale {
                 ShowcaseFireworks()
                     .ignoresSafeArea()
             }
 
             VStack(spacing: 0) {
                 Spacer(minLength: 24)
-                context(mode: mode)
+                context(mode: mode, showFinale: showFinale)
                     .padding(.horizontal, 24)
                 Spacer(minLength: 20)
-                readout(mode: mode)
+                readout(mode: mode, showFinale: showFinale)
                     .padding(.horizontal, 10)
-                statusLine(mode: mode)
+                statusLine(mode: mode, showFinale: showFinale)
                     .padding(.top, 20)
                     .padding(.horizontal, 24)
                 Spacer(minLength: 24)
@@ -62,7 +62,7 @@ private struct ShowcaseScreen: View {
     // MARK: - Context
 
     @ViewBuilder
-    private func context(mode: StageMode) -> some View {
+    private func context(mode: StageMode, showFinale: Bool) -> some View {
         if let cue = mode.cue {
             VStack(spacing: 6) {
                 Text(cue.title)
@@ -70,7 +70,7 @@ private struct ShowcaseScreen: View {
                     .foregroundStyle(Color.stagePaper.opacity(0.9))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
-                if mode.kind != .finished {
+                if !showFinale {
                     Text("\(CueFormat.longDate(cue.targetAt, timeZone: cue.timeZone)) · \(CueFormat.timeString(cue.targetAt, timeZone: cue.timeZone))")
                         .font(.footnote.weight(.medium).monospacedDigit())
                         .foregroundStyle(Color.stageMuted)
@@ -84,38 +84,34 @@ private struct ShowcaseScreen: View {
     // MARK: - Timer
 
     @ViewBuilder
-    private func readout(mode: StageMode) -> some View {
-        switch mode.kind {
-        case .empty:
-            bigText("NYM", tint: .stagePaper.opacity(0.9))
-        case .invalid:
-            bigText("No cue", tint: .stageMuted)
-        case .ready, .armed, .interrupted:
-            if let plan = mode.plan {
-                let parts = CueFormat.countdownParts(remaining: max(0, plan.targetAt.timeIntervalSince(now)))
-                ShowcaseTimer(parts: parts, tint: .stagePaper)
-            }
-        case .playing:
-            if let plan = mode.plan {
-                if now >= plan.targetAt {
-                    ShowcaseTimer(parts: CueFormat.countdownParts(remaining: 0), tint: .copper)
-                } else {
+    private func readout(mode: StageMode, showFinale: Bool) -> some View {
+        if showFinale, let plan = mode.plan {
+            ShowcaseFinale(
+                year: CueFormat.celebrationYear(for: plan.targetAt, timeZone: mode.cue?.timeZone ?? .current)
+            )
+        } else {
+            switch mode.kind {
+            case .empty:
+                bigText("NYM", tint: .stagePaper.opacity(0.9))
+            case .invalid:
+                bigText("No cue", tint: .stageMuted)
+            case .ready, .armed, .interrupted:
+                if let plan = mode.plan {
+                    let parts = CueFormat.countdownParts(remaining: max(0, plan.targetAt.timeIntervalSince(now)))
+                    ShowcaseTimer(parts: parts, tint: .stagePaper)
+                }
+            case .playing:
+                if let plan = mode.plan {
                     ShowcaseTimer(
                         parts: CueFormat.countdownParts(remaining: max(0, plan.targetAt.timeIntervalSince(now))),
                         tint: .stagePaper
                     )
                 }
-            }
-        case .freePlay:
-            bigText("Free play", tint: .stagePaper)
-        case .late:
-            bigText("+\(CueFormat.countdownParts(remaining: mode.missedBy).mainText)", tint: .stagePaper)
-        case .finished:
-            if let plan = mode.plan {
-                ShowcaseFinale(
-                    year: CueFormat.celebrationYear(for: plan.targetAt, timeZone: mode.cue?.timeZone ?? .current)
-                )
-            } else {
+            case .freePlay:
+                bigText("Free play", tint: .stagePaper)
+            case .late:
+                bigText("+\(CueFormat.countdownParts(remaining: mode.missedBy).mainText)", tint: .stagePaper)
+            case .finished:
                 bigText("00:00:00", tint: .stagePaper.opacity(0.82))
             }
         }
@@ -135,35 +131,35 @@ private struct ShowcaseScreen: View {
     // MARK: - Status
 
     @ViewBuilder
-    private func statusLine(mode: StageMode) -> some View {
-        switch mode.kind {
-        case .empty:
-            status("No active cue", tint: .stageMuted)
-        case .invalid:
-            status(mode.invalidMessage ?? "This cue is incomplete.", tint: .stageMuted)
-        case .ready:
-            status("Ready", tint: .stageMuted)
-        case .armed:
-            if let plan = mode.plan {
-                let untilStart = max(0, plan.startAt.timeIntervalSince(now))
-                status("Armed · starts in \(CueFormat.clock(untilStart))", tint: .lime)
-            } else {
-                status("Armed", tint: .lime)
-            }
-        case .playing:
-            if let plan = mode.plan, now >= plan.targetAt {
-                status("Target reached", tint: .copper)
-            } else {
+    private func statusLine(mode: StageMode, showFinale: Bool) -> some View {
+        if showFinale {
+            status("Target reached", tint: .copper)
+        } else {
+            switch mode.kind {
+            case .empty:
+                status("No active cue", tint: .stageMuted)
+            case .invalid:
+                status(mode.invalidMessage ?? "This cue is incomplete.", tint: .stageMuted)
+            case .ready:
+                status("Ready", tint: .stageMuted)
+            case .armed:
+                if let plan = mode.plan {
+                    let untilStart = max(0, plan.startAt.timeIntervalSince(now))
+                    status("Armed · starts in \(CueFormat.clock(untilStart))", tint: .lime)
+                } else {
+                    status("Armed", tint: .lime)
+                }
+            case .playing:
                 status("Running", tint: .lime)
+            case .freePlay:
+                status("Free play · not tied to the target", tint: .stageMuted)
+            case .interrupted:
+                status("Interrupted", tint: .stageMuted)
+            case .late:
+                status("Target missed", tint: .stageMuted)
+            case .finished:
+                status("Finished", tint: .stageMuted)
             }
-        case .freePlay:
-            status("Free play · not tied to the target", tint: .stageMuted)
-        case .interrupted:
-            status("Interrupted", tint: .stageMuted)
-        case .late:
-            status("Target missed", tint: .stageMuted)
-        case .finished:
-            status("Finished", tint: .stageMuted)
         }
     }
 

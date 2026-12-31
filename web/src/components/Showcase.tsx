@@ -118,14 +118,18 @@ export function Showcase({ draft, plan, tracks, now, engine, onExit }: ShowcaseP
   else view = 'ready';
 
   const liveIdeal = plan && isActive && ideal && view === 'live' ? ideal : null;
-  const reached = view === 'live' && liveIdeal?.phase === 'after-target';
-  const dimmed = view === 'late' || view === 'lateplay' || view === 'finished' || view === 'error';
+  const showFinale = targetValid && now >= targetAt;
+  const reached = (view === 'live' && liveIdeal?.phase === 'after-target') || showFinale;
+  const dimmed = !showFinale && (view === 'late' || view === 'lateplay' || view === 'finished' || view === 'error');
 
   let chipLabel = 'Ready';
   let chipClass = 'is-ready';
   let caption = '';
 
-  if (view === 'error') {
+  if (showFinale) {
+    chipLabel = 'Target reached';
+    chipClass = 'is-live';
+  } else if (view === 'error') {
     chipLabel = 'Error';
     chipClass = 'is-error';
     caption = engine.message ?? 'Playback could not be prepared.';
@@ -175,8 +179,7 @@ export function Showcase({ draft, plan, tracks, now, engine, onExit }: ShowcaseP
   }
 
   const secondsOnly = parts.totalSeconds < 60;
-  const showFinale = view === 'finished';
-  const finaleYear = showFinale && targetValid ? celebrationYear(targetAt, timeZone) : null;
+  const finaleYear = showFinale ? celebrationYear(targetAt, timeZone) : null;
   const timerUnits: Array<[string, string]> = [
     ...(parts.days > 0
       ? ([['Days', parts.days > 99 ? String(parts.days) : pad(parts.days)]] as Array<[string, string]>)
