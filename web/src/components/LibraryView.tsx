@@ -1,6 +1,8 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { formatCompactDateTime, formatDelta, formatDuration, formatLibraryDate } from '../lib/format';
 import type { Cue, CueDraft, Track } from '../lib/types';
+import { previewPlayer } from '../lib/audioPreview';
+import { isPreviewPlaying, parsePreviewStatus, usePreviewStatus } from '../lib/usePreview';
 import { Icon } from './Icon';
 
 interface LibraryViewProps {
@@ -9,6 +11,7 @@ interface LibraryViewProps {
   draft: CueDraft;
   now: number;
   busy: string | null;
+  previewDisabled: boolean;
   onOpenCue: (cue: Cue) => void;
   onDuplicateCue: (cue: Cue) => void;
   onDeleteCue: (cue: Cue) => void;
@@ -35,6 +38,7 @@ export function LibraryView({
   draft,
   now,
   busy,
+  previewDisabled,
   onOpenCue,
   onDuplicateCue,
   onDeleteCue,
@@ -45,6 +49,9 @@ export function LibraryView({
 }: LibraryViewProps) {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const isBusy = busy !== null;
+  const previewStatus = parsePreviewStatus(usePreviewStatus());
+
+  useEffect(() => () => previewPlayer.stop(), []);
 
   const sortedCues = useMemo(() => [...cues].sort((a, b) => a.targetAt - b.targetAt), [cues]);
 
@@ -230,6 +237,8 @@ export function LibraryView({
             {tracks.map((track) => {
               const usedBy = usage[track.id] ?? [];
               const used = usedBy.length > 0;
+              const previewing = isPreviewPlaying(previewStatus, 'song', track.id);
+              const previewError = previewStatus.trackId === track.id ? previewStatus.error : null;
               return (
                 <li key={track.id} className="song-row">
                   <div className="song-glyph" aria-hidden="true">
@@ -253,7 +262,26 @@ export function LibraryView({
                     <p className={`song-usage${used ? ' is-used' : ''}`}>
                       {used ? `Used in: ${usedBy.join(', ')}` : 'Not used in any cue yet'}
                     </p>
+                    {previewError && (
+                      <p className="field-error" role="alert">
+                        <Icon name="alert" size={16} />
+                        <span>{previewError}</span>
+                      </p>
+                    )}
                   </div>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn-ink"
+                    onClick={() => previewPlayer.toggleSong(track)}
+                    disabled={isBusy || previewDisabled}
+                    aria-label={
+                      previewing ? `Stop preview of “${track.title}”` : `Preview “${track.title}” (first 15 seconds)`
+                    }
+                    aria-pressed={previewing}
+                    title={previewing ? 'Stop preview' : 'Preview 15 seconds'}
+                  >
+                    <Icon name={previewing ? 'stop' : 'play'} size={18} />
+                  </button>
                   <button
                     type="button"
                     className="icon-btn icon-btn-ink"

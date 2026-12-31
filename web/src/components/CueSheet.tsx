@@ -14,6 +14,8 @@ import {
   type QuickTargetKind,
 } from '../lib/format';
 import type { CueDraft, Track } from '../lib/types';
+import { previewPlayer } from '../lib/audioPreview';
+import { isPreviewPlaying, parsePreviewStatus, usePreviewStatus } from '../lib/usePreview';
 import { Icon } from './Icon';
 import { WaveformPicker } from './WaveformPicker';
 
@@ -25,6 +27,7 @@ interface CueSheetProps {
   tracks: Track[];
   now: number;
   busy: string | null;
+  previewDisabled: boolean;
   onEdit: (updater: (draft: CueDraft) => CueDraft) => void;
   onSelectTrack: (role: AudioRole, trackId: string) => void;
   onImport: (role: AudioRole, file: File) => void;
@@ -44,6 +47,7 @@ export function CueSheet({
   tracks,
   now,
   busy,
+  previewDisabled,
   onEdit,
   onSelectTrack,
   onImport,
@@ -59,6 +63,20 @@ export function CueSheet({
   const [dragRole, setDragRole] = useState<AudioRole | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingRoleRef = useRef<AudioRole | null>(null);
+  const previewStatus = parsePreviewStatus(usePreviewStatus());
+
+  // Stop a preview when its song is no longer selected or the sheet goes away.
+  useEffect(() => {
+    const snap = previewPlayer.getSnapshot();
+    if (!snap.playing || !snap.trackId) return;
+    const selected =
+      draft.timing.mode === 'single'
+        ? [draft.timing.trackId]
+        : [draft.timing.introTrackId, draft.timing.outroTrackId];
+    if (!selected.includes(snap.trackId)) previewPlayer.stop();
+  }, [draft.timing]);
+
+  useEffect(() => () => previewPlayer.stop(), []);
 
   useEffect(() => {
     if (!Number.isFinite(draft.targetAt)) {
@@ -111,6 +129,8 @@ export function CueSheet({
   const renderSlot = (role: AudioRole, label: string, help: string, selectedId: string, errorKey: string) => {
     const track = tracks.find((t) => t.id === selectedId);
     const error = showError(errorKey);
+    const previewingSong = !!track && isPreviewPlaying(previewStatus, 'song', track.id);
+    const previewError = previewStatus.error && track && previewStatus.trackId === track.id ? previewStatus.error : null;
     return (
       <div
         key={role}
@@ -160,18 +180,36 @@ export function CueSheet({
         </div>
         <div className="track-slot-foot">
           {track ? (
-            <span className="track-meta">
-              <strong>{track.title}</strong>
-              <span>{formatDuration(track.duration)}</span>
-              <span>{(track.size / 1048576).toFixed(1)} MB</span>
-              {track.isDemo && <span className="mini-tag">Demo</span>}
-            </span>
+            <div className="track-foot-row">
+              <span className="track-meta">
+                <strong>{track.title}</strong>
+                <span>{formatDuration(track.duration)}</span>
+                <span>{(track.size / 1048576).toFixed(1)} MB</span>
+                {track.isDemo && <span className="mini-tag">Demo</span>}
+              </span>
+              <button
+                type="button"
+                className="btn btn-small btn-ink-outline track-preview-btn"
+                onClick={() => previewPlayer.toggleSong(track)}
+                disabled={isBusy || previewDisabled}
+                aria-pressed={previewingSong}
+              >
+                <Icon name={previewingSong ? 'stop' : 'play'} size={16} />
+                {previewingSong ? 'Stop preview' : 'Preview 15 s'}
+              </button>
+            </div>
           ) : (
             <span className="track-meta is-empty">
               {dragRole === role ? 'Drop file here' : 'Drag a file here or select “Choose file”.'}
             </span>
           )}
         </div>
+        {previewError && (
+          <p className="field-error" role="alert">
+            <Icon name="alert" size={16} />
+            <span>{previewError}</span>
+          </p>
+        )}
         {error}
       </div>
     );
@@ -338,10 +376,10 @@ export function CueSheet({
             {singleTrack ? (
               <>
                 <WaveformPicker
-                  peaks={singleTrack.peaks}
-                  duration={singleTrack.duration}
+                  track={singleTrack}
                   value={draft.timing.markSeconds}
                   disabled={isBusy}
+                  previewDisabled={previewDisabled}
                   onChange={(mark) =>
                     onEdit((d) =>
                       d.timing.mode === 'single'

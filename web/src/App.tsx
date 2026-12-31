@@ -28,6 +28,7 @@ import {
   setSetting,
 } from './lib/db';
 import { loadDemoCue } from './lib/demo';
+import { previewPlayer } from './lib/audioPreview';
 import type { Cue, CueDraft, Tab, Track } from './lib/types';
 import { BrandMark, Icon } from './components/Icon';
 import { Stage } from './components/Stage';
@@ -99,6 +100,15 @@ function cueUsesTrack(cue: Cue, trackId: string): boolean {
 export default function App() {
   const [engine] = useState(() => new PlaybackEngine());
   const engineSnap = useSyncExternalStore(engine.subscribe, engine.getSnapshot, engine.getSnapshot);
+  const cuePlaybackActive =
+    engineSnap.status === 'armed' || engineSnap.status === 'playing' || engineSnap.status === 'interrupted';
+
+  // A preview must never overlap a live cue.
+  useEffect(() => {
+    if (cuePlaybackActive) previewPlayer.stop();
+  }, [cuePlaybackActive]);
+
+  useEffect(() => () => previewPlayer.stop(), []);
 
   const [hydrated, setHydrated] = useState(false);
   const [tracks, setTracks] = useState<Track[]>([]);
@@ -531,6 +541,7 @@ export default function App() {
       }
       if (!window.confirm(`Delete song “${track.title}” permanently from the library?`)) return;
       try {
+        if (previewPlayer.getSnapshot().trackId === track.id) previewPlayer.stop();
         await dbDeleteTrack(track.id);
         setTracks((prev) => prev.filter((t) => t.id !== track.id));
         notify('success', 'Song deleted.');
@@ -593,6 +604,7 @@ export default function App() {
   }, []);
 
   const handleShowcase = useCallback(() => {
+    previewPlayer.stop();
     setToast(null);
     setShowcase(true);
   }, []);
@@ -686,6 +698,7 @@ export default function App() {
             tracks={tracks}
             now={now}
             busy={busy}
+            previewDisabled={cuePlaybackActive}
             onEdit={editDraft}
             onSelectTrack={handleSelectTrack}
             onImport={handleImportIntoCue}
@@ -703,6 +716,7 @@ export default function App() {
             draft={draft}
             now={now}
             busy={busy}
+            previewDisabled={cuePlaybackActive}
             onOpenCue={(cue) => void handleOpenCue(cue)}
             onDuplicateCue={(cue) => void handleDuplicateCue(cue)}
             onDeleteCue={(cue) => void handleDeleteCue(cue)}
