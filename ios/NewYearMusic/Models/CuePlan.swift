@@ -220,6 +220,15 @@ enum CueFormat {
         )
     }
 
+    /// Year number for the New Year finale: the year that begins at or right after the target.
+    static func celebrationYear(for date: Date, timeZone: TimeZone) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let components = calendar.dateComponents([.year, .month], from: date)
+        let year = components.year ?? 2027
+        return components.month == 12 ? year + 1 : year
+    }
+
     /// “m:ss” or “h:mm:ss” for song positions and durations.
     static func clock(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds.rounded(.down)))

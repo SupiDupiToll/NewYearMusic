@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import {
   countdownParts,
   idealStateAt,
@@ -7,6 +8,7 @@ import {
   type CuePlan,
 } from '../lib/timing';
 import {
+  celebrationYear,
   formatClock,
   formatDelta,
   formatTargetDate,
@@ -27,6 +29,52 @@ interface ShowcaseProps {
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
+}
+
+interface FireworkBurst {
+  left: string;
+  top: string;
+  delay: number;
+  radius: number;
+  color: string;
+}
+
+const FIREWORK_COLORS = ['#ff6b3d', '#ffd27a', '#c9f26b', '#f1f0e8', '#8fd3ff'];
+
+const FIREWORK_BURSTS: FireworkBurst[] = [
+  { left: '16%', top: '24%', delay: -0.2, radius: 110, color: FIREWORK_COLORS[0] },
+  { left: '82%', top: '20%', delay: -0.9, radius: 96, color: FIREWORK_COLORS[1] },
+  { left: '30%', top: '66%', delay: -1.5, radius: 120, color: FIREWORK_COLORS[4] },
+  { left: '72%', top: '62%', delay: -0.55, radius: 104, color: FIREWORK_COLORS[2] },
+  { left: '50%', top: '12%', delay: -1.9, radius: 88, color: FIREWORK_COLORS[3] },
+  { left: '8%', top: '52%', delay: -2.2, radius: 76, color: FIREWORK_COLORS[1] },
+  { left: '92%', top: '48%', delay: -1.2, radius: 82, color: FIREWORK_COLORS[0] },
+];
+
+function Fireworks() {
+  return (
+    <div className="showcase-fireworks" aria-hidden="true">
+      {FIREWORK_BURSTS.map((burst, index) => (
+        <span
+          key={index}
+          className="fw"
+          style={
+            {
+              left: burst.left,
+              top: burst.top,
+              '--fw-delay': `${burst.delay}s`,
+              '--fw-radius': `${burst.radius}px`,
+              '--fw-color': burst.color,
+            } as CSSProperties
+          }
+        >
+          {Array.from({ length: 14 }, (_, spark) => (
+            <i key={spark} style={{ '--fw-angle': `${(spark * 360) / 14}deg` } as CSSProperties} />
+          ))}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 /**
@@ -126,8 +174,13 @@ export function Showcase({ draft, plan, tracks, now, engine, onExit }: ShowcaseP
       : `Starts at ${formatClock(plan.startAt, timeZone)}`;
   }
 
-  const units: Array<[string, string]> = [
-    ['Days', parts.days > 99 ? String(parts.days) : pad(parts.days)],
+  const secondsOnly = parts.totalSeconds < 60;
+  const showFinale = view === 'finished';
+  const finaleYear = showFinale && targetValid ? celebrationYear(targetAt, timeZone) : null;
+  const timerUnits: Array<[string, string]> = [
+    ...(parts.days > 0
+      ? ([['Days', parts.days > 99 ? String(parts.days) : pad(parts.days)]] as Array<[string, string]>)
+      : []),
     ['Hours', pad(parts.hours)],
     ['Minutes', pad(parts.minutes)],
     ['Seconds', pad(parts.seconds)],
@@ -217,17 +270,20 @@ export function Showcase({ draft, plan, tracks, now, engine, onExit }: ShowcaseP
   }, []);
 
   const timerLabel = targetValid
-    ? `Countdown to target: ${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes, ${parts.seconds} seconds`
+    ? secondsOnly
+      ? `Countdown to target: ${parts.totalSeconds} ${parts.totalSeconds === 1 ? 'second' : 'seconds'}`
+      : `Countdown to target: ${parts.days > 0 ? `${parts.days} ${parts.days === 1 ? 'day' : 'days'}, ` : ''}${parts.hours} hours, ${parts.minutes} minutes, ${parts.seconds} seconds`
     : 'No target time chosen';
 
   return (
     <div
-      className={`showcase${dimmed ? ' is-passed' : ''}${reached ? ' is-reached' : ''}`}
+      className={`showcase${dimmed ? ' is-passed' : ''}${reached ? ' is-reached' : ''}${showFinale ? ' is-finale' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="Showcase timer"
       ref={rootRef}
     >
+      {showFinale && <Fireworks />}
       <div className="showcase-controls">
         <button
           type="button"
@@ -254,19 +310,45 @@ export function Showcase({ draft, plan, tracks, now, engine, onExit }: ShowcaseP
 
       <div className="showcase-center">
         <p className="showcase-cue">{title}</p>
-        <div className="showcase-timer" role="timer" aria-label={timerLabel}>
-          {units.map(([label, value]) => (
-            <span className="showcase-unit" key={label}>
-              <span className="showcase-num">{value}</span>
-              <span className="showcase-label">{label}</span>
-            </span>
-          ))}
-        </div>
-        <p className="showcase-target">
-          {targetValid
-            ? `${formatTargetDate(targetAt, timeZone)} · ${formatClock(targetAt, timeZone)} · ${shortTimeZoneName(timeZone)}`
-            : 'No target time chosen'}
-        </p>
+        {showFinale ? (
+          <div className="showcase-finale">
+            <p className="showcase-finale-kicker">Happy New Year</p>
+            <p className="showcase-finale-year" role="timer" aria-label={finaleYear ? `Happy New Year ${finaleYear}` : 'Happy New Year'}>
+              {finaleYear ?? ''}
+            </p>
+          </div>
+        ) : (
+          <div
+            className={`showcase-timer${secondsOnly ? ' is-seconds-only' : parts.days === 0 ? ' is-no-days' : ''}`}
+            role="timer"
+            aria-label={timerLabel}
+          >
+            {secondsOnly ? (
+              <span className="showcase-unit">
+                <span className="showcase-num" key={`sec-${parts.seconds}`}>
+                  {parts.seconds}
+                </span>
+                <span className="showcase-label">Seconds</span>
+              </span>
+            ) : (
+              timerUnits.map(([label, value]) => (
+                <span className="showcase-unit" key={label}>
+                  <span className="showcase-num" key={value}>
+                    {value}
+                  </span>
+                  <span className="showcase-label">{label}</span>
+                </span>
+              ))
+            )}
+          </div>
+        )}
+        {!showFinale && (
+          <p className="showcase-target">
+            {targetValid
+              ? `${formatTargetDate(targetAt, timeZone)} · ${formatClock(targetAt, timeZone)} · ${shortTimeZoneName(timeZone)}`
+              : 'No target time chosen'}
+          </p>
+        )}
         <p className="showcase-status">
           <span className={`showcase-chip ${chipClass}`}>
             <span className="showcase-dot" aria-hidden="true" />

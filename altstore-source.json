@@ -22,6 +22,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.3",
+          "date": "2026-12-31T13:42:00Z",
+          "localizedDescription": "Showcase finale: larger countdown numbers with a pop animation on every change, seconds only in the last minute, and fireworks with the new year number when the cue finishes.",
+          "downloadURL": "https://github.com/SupiDupiToll/NewYearMusic/releases/download/v1.3/NYM.ipa",
+          "size": 2208179,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.2",
           "date": "2026-12-31T12:33:00Z",
           "localizedDescription": "Adds audio preview: listen around the target mark in the cue editor and preview songs in the song picker.",

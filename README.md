@@ -9,7 +9,7 @@ Music at the exact right moment: **NYM** (NewYearMusic) places one song with a t
 - **Freely selectable time:** Local date and time, with quick picks “In 1 minute”, “In 5 minutes”, “Next hour” and “Midnight”. The time zone is saved with the cue.
 - **Clear states:** Ready, armed, running (intro / song / outro), target reached, target missed, free play, finished, interrupted, error.
 - **Opened too late:** no hidden start. The app offers “From target mark” / “From the start”, or “Outro from the start” / “Join in time”.
-- **Showcase:** A clean full-screen view that shows only the timer. On the web, the **Showcase** button on the Stage hides the masthead, tabs, cue sheet, timeline and actions, requests browser fullscreen and falls back to a full-viewport overlay if fullscreen is declined; leave it with `Esc`, the **Exit showcase** control, or by leaving fullscreen. On iOS, the **Showcase** button on the Stage opens a full-screen cover with the timer and a close button. Audio and cue timing continue unchanged while Showcase is open.
+- **Showcase:** A clean full-screen view that shows only the timer. The countdown numbers are large and pop briefly on every change. In the last minute only the seconds remain; zero days are hidden. When the cue has finished, a fireworks finale shows the new year number (the year that begins at or right after the target). On the web, the **Showcase** button on the Stage hides the masthead, tabs, cue sheet, timeline and actions, requests browser fullscreen and falls back to a full-viewport overlay if fullscreen is declined; leave it with `Esc`, the **Exit showcase** control, or by leaving fullscreen. On iOS, the **Showcase** button on the Stage opens a full-screen cover with the timer and a close button. Audio and cue timing continue unchanged while Showcase is open.
 - **Library:** Songs and cues are stored locally; cues can be opened, duplicated and deleted.
 - **Formats:** MP3, M4A/AAC, WAV, OGG/Opus – anything the browser or iOS can decode. Limits: 50 MB and 20 minutes per file. On iOS the document picker accepts any file, because some audio files from third-party providers do not match the system audio type; the app checks the format on import and rejects folders and non-audio files with a clear message.
 
@@ -35,7 +35,7 @@ On the Stage choose **Load demo cue**: two synthetic demo songs are imported and
 
 Everything stays in the browser (IndexedDB). For reliable playback the tab must stay open and the screen on; where supported, the app requests a Screen Wake Lock. If the browser suspends the audio context, the app reschedules from the current wall clock when it returns – or honestly reports that the target time has passed.
 
-**Showcase on the web:** With a complete cue, choose **Showcase** on the Stage. The view fills the screen with the dark stage and the large countdown only; the page chrome disappears. The browser's fullscreen mode is requested on entry; if it is declined or unavailable, Showcase still fills the viewport. Press `Esc`, use **Exit showcase**, or leave fullscreen to return to the Stage. The timer stays in sync with the cue and audio is not interrupted.
+**Showcase on the web:** With a complete cue, choose **Showcase** on the Stage. The view fills the screen with the dark stage and the large countdown only; the page chrome disappears. Each number pops briefly when it changes; in the last minute only the seconds remain as one big number. When the cue finishes, the timer turns into a fireworks finale with “Happy New Year” and the new year number. The browser's fullscreen mode is requested on entry; if it is declined or unavailable, Showcase still fills the viewport. Press `Esc`, use **Exit showcase**, or leave fullscreen to return to the Stage. The timer stays in sync with the cue and audio is not interrupted.
 
 ## Install the iOS app (AltStore / LiveContainer)
 
@@ -107,17 +107,17 @@ The two initial working plans (`docs/plans/web.md`, `docs/plans/ios.md`) are del
   - Missed target: “Target missed”, no auto start, “From target mark” starts free play, Stop works.
   - Song upload: a valid MP3 is decoded and listed in the library with duration, size and waveform; an invalid file produces a clear error message.
   - Validation of empty cues, duplicating and deleting cues, persistence across reloads, no horizontal overflow at 390 px.
-  - English interface and Showcase (headless Chrome, 1440×900 and 390×844): page in English, no old German labels; Showcase hides masthead, tabs, cue sheet, library and timeline, requests native fullscreen, shows the live four-unit countdown (2×2 grid on mobile) with caption and status, keeps focus on “Exit showcase”, exits via `Esc`, “Exit showcase” and the fullscreen toggle, and returns focus to the Showcase button; no horizontal overflow and no console errors.
+  - English interface and Showcase (headless Chrome, 1440×900 and 390×844): page in English, no old German labels; Showcase hides masthead, tabs, cue sheet, library and timeline, requests native fullscreen, shows the large live countdown (zero days hidden, 2×2 grid on mobile with four units), switches to seconds only under 60 seconds (one centred huge number), shows the New Year finale (fireworks layer, “Happy New Year”, year 2027) once the cue has finished, keeps focus on “Exit showcase”, exits via `Esc`, “Exit showcase” and the fullscreen toggle, and returns focus to the Showcase button; no horizontal overflow and no console errors. Screenshots review the layout only; the pop and firework motion was not watched as a video.
 - Actual audible output (speakers/headphones) and behaviour with a locked screen or suspended tab could not be checked in the headless browser; timing is verified through DOM states, logs and unit tests. Showcase on real mobile Safari, where native fullscreen for page elements may be unavailable, still needs a manual device check; in that case the full-viewport overlay is used.
 
 **Checked (iOS):**
 
 - `xtool dev build -c release --ipa` builds the app target for `iphoneos` (arm64) and writes an ad-hoc signed IPA without provisioning profile; `python3 ios/tools/validate_project.py` passes.
-- The built `Info.plist` reports bundle ID `de.newyearmusic.app`, display name `NYM`, version 1.0 (build 1), minimum iOS 17.0, development region `en`, portrait iPhone only; the app bundle includes the demo music, app icon and `UIBackgroundModes = audio`.
+- The built `Info.plist` reports bundle ID `de.newyearmusic.app`, display name `NYM`, version 1.3 (build 4), minimum iOS 17.0, development region `en`, portrait iPhone only; the app bundle includes the demo music, app icon and `UIBackgroundModes = audio`.
 
 **Not checked (iOS):**
 
-- No Xcode build, no simulator run, no XCTest run, no on-device run and no visual review of the iOS interface (including the English copy and the Showcase full-screen cover) – Xcode/macOS were not available.
+- No Xcode build, no simulator run, no XCTest run, no on-device run and no visual review of the iOS interface (including the English copy and the Showcase full-screen cover with its new pop animation, seconds-only timer and fireworks finale) – Xcode/macOS were not available.
 - Background playback, local notifications, interruptions and latency on real devices still need testing in Xcode.
 
 ## Open points

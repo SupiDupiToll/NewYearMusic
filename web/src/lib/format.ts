@@ -267,3 +267,9 @@ export function shortTimeZoneName(timeZone: string): string {
   const last = timeZone.split('/').pop() ?? timeZone;
   return last.replace(/_/g, ' ');
 }
+
+/** Year number for the New Year finale: the year that begins at or right after the target. */
+export function celebrationYear(epochMs: number, timeZone: string): number {
+  const p = zonedNumericParts(epochMs, safeTimeZone(timeZone) ?? 'UTC');
+  return p.month === 12 ? p.year + 1 : p.year;
+}
