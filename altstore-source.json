@@ -1,0 +1,39 @@
+{
+  "name": "NYM",
+  "identifier": "de.newyearmusic.app.source",
+  "subtitle": "Music at the exact right moment",
+  "description": "Source for NYM (NewYearMusic), a local iPhone app that places one song with a target mark, or an intro + outro pair, at a chosen time so the target moment plays exactly then. No account, server or telemetry.",
+  "iconURL": "https://raw.githubusercontent.com/SupiDupiToll/NewYearMusic/main/ios/NewYearMusic/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+  "headerURL": "https://raw.githubusercontent.com/SupiDupiToll/NewYearMusic/main/ios/NewYearMusic/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+  "website": "https://github.com/SupiDupiToll/NewYearMusic",
+  "tintColor": "#FF6B3D",
+  "featuredApps": [
+    "de.newyearmusic.app"
+  ],
+  "apps": [
+    {
+      "name": "NYM",
+      "bundleIdentifier": "de.newyearmusic.app",
+      "developerName": "SupiDupiToll",
+      "subtitle": "Music at the exact right moment",
+      "localizedDescription": "NYM (NewYearMusic) plays music at an exact chosen time. Place a song with a target mark so the drop lands on time, or pair an intro with an outro so the handover happens at the target. Includes a full-screen Showcase timer. Works offline; songs, cues and settings stay on the device.",
+      "iconURL": "https://raw.githubusercontent.com/SupiDupiToll/NewYearMusic/main/ios/NewYearMusic/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "tintColor": "#FF6B3D",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-31T11:50:00Z",
+          "localizedDescription": "First release. English interface, Showcase timer, target-mark and intro/outro cues, demo cue.",
+          "downloadURL": "https://github.com/SupiDupiToll/NewYearMusic/releases/download/v1.0/NYM.ipa",
+          "size": 2112355,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ]
+}

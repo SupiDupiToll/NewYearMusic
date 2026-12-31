@@ -33,6 +33,30 @@ struct CueDraft {
         )
     }
 
+    init(
+        id: UUID?,
+        title: String,
+        mode: CueMode,
+        singleTrackID: UUID?,
+        markSeconds: TimeInterval,
+        introTrackID: UUID?,
+        outroTrackID: UUID?,
+        targetAt: Date,
+        timeZoneIdentifier: String,
+        createdAt: Date?
+    ) {
+        self.id = id
+        self.title = title
+        self.mode = mode
+        self.singleTrackID = singleTrackID
+        self.markSeconds = markSeconds
+        self.introTrackID = introTrackID
+        self.outroTrackID = outroTrackID
+        self.targetAt = targetAt
+        self.timeZoneIdentifier = timeZoneIdentifier
+        self.createdAt = createdAt
+    }
+
     init(cue: Cue) {
         self.id = cue.id
         self.title = cue.title

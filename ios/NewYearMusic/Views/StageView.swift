@@ -23,6 +23,7 @@ struct StageMode {
     let missedBy: TimeInterval
     let invalidMessage: String?
 
+    @MainActor
     static func resolve(store: CueStore, engine: PlaybackEngine, now: Date) -> StageMode {
         guard let cue = store.activeCue else {
             return StageMode(kind: .empty, plan: nil, cue: nil, lateContext: nil, missedBy: 0, invalidMessage: nil)
@@ -573,12 +574,12 @@ private struct StageCard: View {
                 )
             }
 
-        case .playing:
+        case .playing, .freePlay:
             VStack(alignment: .leading, spacing: 12) {
                 StageActionButton(title: "Stop", systemImage: "stop.fill", kind: .secondary) {
                     engine.stop()
                 }
-                if mode.lateContext != nil {
+                if mode.kind == .freePlay || mode.lateContext != nil {
                     StageHint(systemImage: "info.circle", text: "Free play: keeps running in the background but is no longer tied to the target.")
                 } else {
                     StageHint(systemImage: "lock.open", text: "Keeps running in the background, even with the screen locked. Pausing is not possible – only Stop.")
