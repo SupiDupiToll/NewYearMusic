@@ -36,6 +36,7 @@ import { CueSheet } from './components/CueSheet';
 import { LibraryView } from './components/LibraryView';
 import { Showcase } from './components/Showcase';
 import { Onboarding } from './components/Onboarding';
+import { SettingsPane } from './components/SettingsPane';
 
 type ToastKind = 'success' | 'error' | 'info';
 interface Toast {
@@ -169,7 +170,7 @@ export default function App() {
         if (cancelled) return;
         setTracks(savedTracks);
         setCues(savedCues);
-        setTab(savedTab === 'library' ? 'library' : 'stage');
+        setTab(savedTab === 'library' ? 'library' : savedTab === 'settings' ? 'settings' : 'stage');
         if (!savedOnboardingDone && savedCues.length === 0) setShowOnboarding(true);
         if (isDraftLike(savedDraft)) {
           setDraft(savedDraft);
@@ -423,7 +424,9 @@ export default function App() {
       setCues((prev) => [...prev.filter((c) => c.id !== cue.id), cue]);
       setDraft(draftFromCue(cue));
       setAttempted(false);
+      setTab('stage');
       notify('success', 'Cue saved.');
+      window.scrollTo(0, 0);
     } catch (error) {
       notify('error', errorMessage(error, 'The cue could not be saved.'));
     } finally {
@@ -458,7 +461,7 @@ export default function App() {
     engine.stop();
     setDraft(createEmptyDraft(draft.timeZone));
     setAttempted(false);
-    setTab('stage');
+    setTab('settings');
     try {
       await setSetting('activeCueId', null);
     } catch {
@@ -767,28 +770,24 @@ export default function App() {
             Library
             {cues.length > 0 && <span className="tab-count">{cues.length}</span>}
           </button>
-        </nav>
-        <div className="masthead-right">
           <button
             type="button"
-            className="masthead-guide"
-            onClick={handleShowGuide}
-            aria-label="Open setup guide"
-            title="Setup guide"
+            className={`tab${tab === 'settings' ? ' is-active' : ''}`}
+            aria-current={tab === 'settings' ? 'page' : undefined}
+            onClick={() => switchTab('settings')}
           >
-            <Icon name="info" size={17} />
-            <span>Guide</span>
+            Settings
           </button>
-          <div className="live-clock" aria-label={`Current time: ${formatLiveClock(now, localTz)}`}>
-            <span className="clock-dot" aria-hidden="true" />
-            <span className="clock-full">{formatLiveClock(now, localTz)}</span>
-            <span className="clock-short">{formatClock(now, localTz)}</span>
-          </div>
+        </nav>
+        <div className="live-clock" aria-label={`Current time: ${formatLiveClock(now, localTz)}`}>
+          <span className="clock-dot" aria-hidden="true" />
+          <span className="clock-full">{formatLiveClock(now, localTz)}</span>
+          <span className="clock-short">{formatClock(now, localTz)}</span>
         </div>
       </header>
 
-      {tab === 'stage' ? (
-        <main className="workspace">
+      {tab === 'stage' && (
+        <main className="workspace workspace-stage">
           <Stage
             draft={draft}
             plan={plan}
@@ -802,7 +801,34 @@ export default function App() {
             onLate={(choice) => void handleLate(choice)}
             onLoadDemo={() => void handleLoadDemo()}
             onShowcase={handleShowcase}
+            onOpenSetup={() => switchTab('settings')}
           />
+        </main>
+      )}
+
+      {tab === 'library' && (
+        <main className="workspace">
+          <LibraryView
+            cues={cues}
+            tracks={tracks}
+            draft={draft}
+            now={now}
+            busy={busy}
+            previewDisabled={cuePlaybackActive}
+            onOpenCue={(cue) => void handleOpenCue(cue)}
+            onDuplicateCue={(cue) => void handleDuplicateCue(cue)}
+            onDeleteCue={(cue) => void handleDeleteCue(cue)}
+            onNewCue={() => void handleNewCue()}
+            onLoadDemo={() => void handleLoadDemo()}
+            onImportFile={handleImportToLibrary}
+            onDeleteTrack={(track) => void handleDeleteTrack(track)}
+          />
+        </main>
+      )}
+
+      {tab === 'settings' && (
+        <main className="workspace workspace-settings">
+          <SettingsPane busy={busy} onOpenGuide={handleShowGuide} onLoadDemo={() => void handleLoadDemo()} />
           <CueSheet
             draft={draft}
             plan={plan}
@@ -819,24 +845,6 @@ export default function App() {
             onQuickTarget={handleQuickTarget}
             onSave={() => void handleSave()}
             onNewCue={() => void handleNewCue()}
-          />
-        </main>
-      ) : (
-        <main className="workspace">
-          <LibraryView
-            cues={cues}
-            tracks={tracks}
-            draft={draft}
-            now={now}
-            busy={busy}
-            previewDisabled={cuePlaybackActive}
-            onOpenCue={(cue) => void handleOpenCue(cue)}
-            onDuplicateCue={(cue) => void handleDuplicateCue(cue)}
-            onDeleteCue={(cue) => void handleDeleteCue(cue)}
-            onNewCue={() => void handleNewCue()}
-            onLoadDemo={() => void handleLoadDemo()}
-            onImportFile={handleImportToLibrary}
-            onDeleteTrack={(track) => void handleDeleteTrack(track)}
           />
         </main>
       )}

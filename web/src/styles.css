@@ -255,6 +255,16 @@ button:disabled {
   align-items: stretch;
 }
 
+.workspace-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace-stage .stage-pane {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
 .stage-pane {
   min-width: 0;
   padding: 30px 36px 40px 44px;
@@ -2641,7 +2651,7 @@ button:disabled {
     grid-area: tabs;
     justify-self: stretch;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .tab {
@@ -2927,49 +2937,64 @@ button:disabled {
   }
 }
 
-/* ---------- Masthead guide button ---------- */
+/* ---------- Settings tab ---------- */
 
-.masthead-right {
-  justify-self: end;
+.settings-pane {
+  gap: 18px;
+}
+
+.settings-head {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.masthead-guide {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 11px;
-  border: 1px solid var(--line-dark);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--mist);
-  font: 600 0.78rem/1 var(--font-ui);
-  white-space: nowrap;
-  transition:
-    background 0.16s ease,
-    color 0.16s ease,
-    border-color 0.16s ease;
 }
 
-.masthead-guide:hover {
+.settings-head .meta-label {
+  margin-bottom: 0;
+}
+
+.settings-title {
+  margin: 0;
+  font: 750 clamp(1.7rem, 2.6vw, 2.25rem) / 1.08 var(--font-display);
+  letter-spacing: -0.025em;
   color: var(--paper);
-  background: rgba(241, 240, 232, 0.06);
-  border-color: var(--line-dark-strong);
 }
 
-.masthead-guide:focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 2px;
+.settings-sub {
+  margin: 0;
+  max-width: 56ch;
+  font: 500 0.9rem/1.5 var(--font-ui);
+  color: var(--mist);
 }
 
-.masthead-right .live-clock {
-  justify-self: auto;
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--line-dark);
+  border-radius: 14px;
+  background: var(--stage-soft);
+}
+
+.settings-card h3 {
+  margin: 0;
+  font: 700 1.02rem/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--paper);
+}
+
+.settings-card p {
+  margin: 0;
+  max-width: 58ch;
+  padding-bottom: 6px;
+  font: 500 0.85rem/1.5 var(--font-ui);
+  color: var(--mist);
+}
+
+.settings-card .btn {
+  min-height: 44px;
 }
 
 /* ---------- Setup guide (onboarding) ---------- */
@@ -3184,22 +3209,6 @@ button:disabled {
   flex: 1;
   min-height: 50px;
   border-radius: 12px;
-}
-
-@media (max-width: 700px) {
-  .masthead-right {
-    grid-area: clock;
-    gap: 8px;
-  }
-
-  .masthead-guide {
-    width: 40px;
-    padding: 0;
-  }
-
-  .masthead-guide span {
-    display: none;
-  }
 }
 
 @media (max-width: 560px) {

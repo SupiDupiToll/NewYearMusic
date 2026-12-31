@@ -48,7 +48,7 @@ export interface CueDraft {
   dirty: boolean;
 }
 
-export type Tab = 'stage' | 'library';
+export type Tab = 'stage' | 'library' | 'settings';
 
 export type AppSettings = {
   activeCueId: string | null;

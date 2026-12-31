@@ -36,6 +36,7 @@ interface StageProps {
   onLate: (choice: LateChoice) => void;
   onLoadDemo: () => void;
   onShowcase: () => void;
+  onOpenSetup: () => void;
 }
 
 type ViewState = 'ready' | 'live' | 'late' | 'lateplay' | 'finished' | 'interrupted' | 'error';
@@ -66,6 +67,7 @@ export function Stage({
   onLate,
   onLoadDemo,
   onShowcase,
+  onOpenSetup,
 }: StageProps) {
   const timeZone = draft.timeZone;
   const targetAt = plan?.targetAt ?? draft.targetAt;
@@ -350,7 +352,7 @@ export function Stage({
           <div className="now-col">
             <span className="now-kicker">Cue</span>
             <div className="now-title">Still incomplete</div>
-            <span className="now-sub">Choose songs and a target time in the cue sheet. The preview updates instantly.</span>
+            <span className="now-sub">Choose songs and a target time in Settings. The preview updates instantly.</span>
           </div>
           <div className="now-col now-col-next">
             <span className="now-kicker">Quick start</span>
@@ -528,27 +530,37 @@ export function Stage({
     }
 
     // ready
-    const canArm = !!plan && !busy;
-    return (
-      <div className="stage-actions">
-        <div className="action-row">
-          <button type="button" className="btn btn-primary btn-large" onClick={onArm} disabled={!canArm}>
-            <Icon name="play" />
-            {busyKind === 'arm' ? 'Preparing…' : inJoinWindow ? 'Join now' : 'Arm'}
-          </button>
-          {!plan && (
+    if (!plan) {
+      return (
+        <div className="stage-actions">
+          <div className="action-row">
+            <button type="button" className="btn btn-primary btn-large" onClick={onOpenSetup} disabled={busy}>
+              <Icon name="edit" />
+              Set up cue
+            </button>
             <button type="button" className="btn btn-outline" onClick={onLoadDemo} disabled={busy}>
               <Icon name="music" />
               {busyKind === 'demo' ? 'Loading…' : 'Load demo cue'}
             </button>
-          )}
+          </div>
+          <p className="stage-hint">
+            Choose songs, the target mark and the target time in Settings – or load the demo cue.
+          </p>
+        </div>
+      );
+    }
+    return (
+      <div className="stage-actions">
+        <div className="action-row">
+          <button type="button" className="btn btn-primary btn-large" onClick={onArm} disabled={busy}>
+            <Icon name="play" />
+            {busyKind === 'arm' ? 'Preparing…' : inJoinWindow ? 'Join now' : 'Arm'}
+          </button>
         </div>
         <p className="stage-hint">
-          {!plan
-            ? 'Complete the cue on the right: choose songs, set the time, and set the target mark. Or load the demo cue.'
-            : inJoinWindow
-              ? 'The ideal start has already passed. You will join mid-song – the target mark and transition still land exactly on time.'
-              : `After arming, the app schedules the start itself: ${formatClock(plan.startAt, timeZone)}. Audio begins automatically; stay in this tab and keep the screen on.`}
+          {inJoinWindow
+            ? 'The ideal start has already passed. You will join mid-song – the target mark and transition still land exactly on time.'
+            : `After arming, the app schedules the start itself: ${formatClock(plan.startAt, timeZone)}. Audio begins automatically; stay in this tab and keep the screen on.`}
         </p>
       </div>
     );
@@ -577,16 +589,27 @@ export function Stage({
         </div>
         <div className="stage-top-right">
           {plan && (
-            <button
-              type="button"
-              id="showcase-button"
-              className="btn btn-small btn-outline showcase-open"
-              onClick={onShowcase}
-              title="Show the timer full screen"
-            >
-              <Icon name="expand" size={16} />
-              Showcase
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn-small btn-outline"
+                onClick={onOpenSetup}
+                title="Edit cue settings"
+              >
+                <Icon name="edit" size={16} />
+                Edit cue
+              </button>
+              <button
+                type="button"
+                id="showcase-button"
+                className="btn btn-small btn-outline showcase-open"
+                onClick={onShowcase}
+                title="Show the timer full screen"
+              >
+                <Icon name="expand" size={16} />
+                Showcase
+              </button>
+            </>
           )}
           <span className={`status-chip ${chipClass}`} role="status" aria-live="polite">
             <span className="status-dot" aria-hidden="true" />
