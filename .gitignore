@@ -1,17 +1,17 @@
-# Abhängigkeiten und Build-Ausgaben
+# Dependencies and build output
 node_modules/
 dist/
 .vite/
 coverage/
 *.tsbuildinfo
 
-# Lokale Arbeitsstände und Design-Werkzeuge (nicht Teil des Produkts)
+# Local working state and design tools (not part of the product)
 .skill-sources/
 .impeccable/
 docs/plans/
 *.local
 
-# macOS / Editoren
+# macOS / editors
 .DS_Store
 .idea/
 .vscode/
