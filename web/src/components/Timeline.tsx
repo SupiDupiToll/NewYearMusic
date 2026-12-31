@@ -5,7 +5,7 @@ interface TimelineProps {
   plan: CuePlan;
   timeZone: string;
   now: number;
-  /** true, wenn der Cue gerade wirklich läuft (für Hervorhebung). */
+  /** true when the cue is actually playing (for highlighting). */
   live: boolean;
   dimmed?: boolean;
   roleTitles?: Partial<Record<AudioRole, string>>;
@@ -23,13 +23,13 @@ export function Timeline({ plan, timeZone, now, live, dimmed = false, roleTitles
   const nowPct = pct(((now - plan.startAt) / totalMs) * 100);
   const showNow = live && now >= plan.startAt && now < plan.endAt;
 
-  const targetLabel = plan.mode === 'single' ? `Zielmarke ${formatPrecise(plan.markSeconds)}` : 'Übergabe an Outro';
+  const targetLabel = plan.mode === 'single' ? `Target mark ${formatPrecise(plan.markSeconds)}` : 'Handover to outro';
   const aria =
-    `Zeitpartitur: Start ${formatClock(plan.startAt, timeZone)} Uhr, ` +
-    `Zielpunkt ${formatClock(plan.targetAt, timeZone)} Uhr, Ende ${formatClock(plan.endAt, timeZone)} Uhr. ` +
+    `Time score: start ${formatClock(plan.startAt, timeZone)}, ` +
+    `target ${formatClock(plan.targetAt, timeZone)}, end ${formatClock(plan.endAt, timeZone)}. ` +
     (plan.mode === 'single'
-      ? `Ein Song, Zielmarke bei ${formatPrecise(plan.markSeconds)}, Gesamtdauer ${formatDuration(totalMs / 1000)}.`
-      : `Intro ${formatDuration(plan.introDuration)}, danach Outro ${formatDuration(plan.outroDuration)}.`);
+      ? `One song, target mark at ${formatPrecise(plan.markSeconds)}, total duration ${formatDuration(totalMs / 1000)}.`
+      : `Intro ${formatDuration(plan.introDuration)}, then outro ${formatDuration(plan.outroDuration)}.`);
 
   let introWidth = 0;
   let outroWidth = 100;
@@ -40,10 +40,10 @@ export function Timeline({ plan, timeZone, now, live, dimmed = false, roleTitles
   const activeRole = ideal?.role ?? null;
 
   return (
-    <section className={`score${dimmed ? ' is-dimmed' : ''}`} aria-label="Zeitachse des Cues">
+    <section className={`score${dimmed ? ' is-dimmed' : ''}`} aria-label="Cue timeline">
       <div className="score-head">
-        <h2 className="score-title">Zeitpartitur</h2>
-        <span className="score-total">{formatDuration(totalMs / 1000)} gesamt</span>
+        <h2 className="score-title">Time score</h2>
+        <span className="score-total">{formatDuration(totalMs / 1000)} total</span>
       </div>
 
       <div className="score-frame" role="img" aria-label={aria}>
@@ -56,7 +56,7 @@ export function Timeline({ plan, timeZone, now, live, dimmed = false, roleTitles
             <div className={`score-block is-single${activeRole === 'single' ? ' is-active' : ''}`} style={{ width: '100%' }}>
               <span className="score-block-role">Song</span>
               <span className="score-block-name">{roleTitles.single ?? 'Song'}</span>
-              <span className="score-block-meta">Ziel bei {formatPrecise(plan.markSeconds)}</span>
+              <span className="score-block-meta">Target at {formatPrecise(plan.markSeconds)}</span>
             </div>
           ) : (
             <>
@@ -80,13 +80,13 @@ export function Timeline({ plan, timeZone, now, live, dimmed = false, roleTitles
 
         <div className="score-target" style={{ left: `${targetPct}%` }} aria-hidden="true">
           <span className="score-target-flag" style={{ left: `${labelPct}%` }}>
-            Ziel
+            Target
           </span>
         </div>
 
         {showNow && (
           <div className="score-now" style={{ left: `${nowPct}%` }} aria-hidden="true">
-            <span className="score-now-flag">Jetzt</span>
+            <span className="score-now-flag">Now</span>
           </div>
         )}
       </div>
@@ -101,7 +101,7 @@ export function Timeline({ plan, timeZone, now, live, dimmed = false, roleTitles
           <strong>{formatClock(plan.targetAt, timeZone)}</strong>
         </span>
         <span className="score-scale-item is-end">
-          <small>Ende</small>
+          <small>End</small>
           <strong>{formatClock(plan.endAt, timeZone)}</strong>
         </span>
       </div>

@@ -1,20 +1,21 @@
 # NYM (NewYearMusic)
 
-Musik genau zum richtigen Moment: **NYM** (NewYearMusic) legt einen Song mit Zielmarke oder zwei Songs (Intro + Outro) so auf einen frei wählbaren Zeitpunkt, dass der gewählte Moment – etwa der Drop – genau dann erklingt. Es gibt eine Web-App für den Browser und eine native iPhone-App. Beide arbeiten lokal, ohne Konto, Server oder Telemetrie.
+Music at the exact right moment: **NYM** (NewYearMusic) places one song with a target mark, or two songs (intro + outro), on a freely chosen point in time so that the chosen moment – for example the drop – plays exactly then. There is a web app for the browser and a native iPhone app. Both work locally, without an account, server or telemetry. The interface and this documentation are in English.
 
-## Was die App kann
+## What the app can do
 
-- **Zieltreffer (ein Song):** Zielmarke in der Wellenform setzen (ziehen, ±1 s, ±0,1 s). Der Song startet so, dass die Marke genau zur gewählten Uhrzeit hörbar ist, und läuft danach weiter.
-- **Intro + Outro:** Das Intro endet genau zum Zielpunkt, das Outro startet im selben Moment. Ist das Intro länger als die Restzeit, steigt die App an der passenden Stelle ein.
-- **Frei wählbarer Zeitpunkt:** Datum und Uhrzeit lokal, mit Schnellwahl „In 1 Minute“, „In 5 Minuten“, „Nächste Stunde“, „Mitternacht“. Die Zeitzone wird mitgespeichert.
-- **Klare Zustände:** Bereit, scharfgeschaltet, läuft (Intro / Song / Outro), Ziel erreicht, Zielpunkt vorbei, freie Wiedergabe, beendet, unterbrochen, Fehler.
-- **Zu spät geöffnet:** kein heimlicher Start. Die App bietet „Ab Zielmarke“ / „Von vorn“ bzw. „Outro von vorn“ / „Im Takt fortsetzen“ an.
-- **Bibliothek:** Songs und Cues werden lokal gespeichert, Cues lassen sich öffnen, duplizieren und löschen.
-- **Formate:** MP3, M4A/AAC, WAV, OGG/Opus – alles, was der Browser bzw. iOS dekodieren kann. Grenzen: 50 MB und 20 Minuten pro Datei.
+- **Target hit (one song):** Set a target mark in the waveform (drag, ±1 s, ±0.1 s). The song starts so that the mark is audible at the chosen time, and keeps playing afterwards.
+- **Intro + Outro:** The intro ends exactly at the target time and the outro starts at the same moment. If the intro is longer than the remaining time, the app joins at the right position.
+- **Freely selectable time:** Local date and time, with quick picks “In 1 minute”, “In 5 minutes”, “Next hour” and “Midnight”. The time zone is saved with the cue.
+- **Clear states:** Ready, armed, running (intro / song / outro), target reached, target missed, free play, finished, interrupted, error.
+- **Opened too late:** no hidden start. The app offers “From target mark” / “From the start”, or “Outro from the start” / “Join in time”.
+- **Showcase:** A clean full-screen view that shows only the timer. On the web, the **Showcase** button on the Stage hides the masthead, tabs, cue sheet, timeline and actions, requests browser fullscreen and falls back to a full-viewport overlay if fullscreen is declined; leave it with `Esc`, the **Exit showcase** control, or by leaving fullscreen. On iOS, the **Showcase** button on the Stage opens a full-screen cover with the timer and a close button. Audio and cue timing continue unchanged while Showcase is open.
+- **Library:** Songs and cues are stored locally; cues can be opened, duplicated and deleted.
+- **Formats:** MP3, M4A/AAC, WAV, OGG/Opus – anything the browser or iOS can decode. Limits: 50 MB and 20 minutes per file.
 
-## Web-App starten
+## Start the web app
 
-Voraussetzung: Node.js 20.19+ (oder 22.12+) und npm.
+Requirement: Node.js 20.19+ (or 22.12+) and npm.
 
 ```sh
 cd web
@@ -22,88 +23,91 @@ npm install
 npm run dev
 ```
 
-Dann <http://localhost:5173> öffnen. Produktionsbuild und Tests:
+Then open <http://localhost:5173>. Production build and tests:
 
 ```sh
-npm run build     # Typprüfung + Build nach web/dist
-npm run preview   # Build lokal ausliefern
-npm test          # 45 Vitest-Tests der Zeit- und Formatlogik
+npm run build     # type check + build to web/dist
+npm run preview   # serve the build locally
+npm test          # Vitest suite for timing and formatting
 ```
 
-Auf der Bühne **Beispiel-Cue laden** wählen: Zwei synthetische Demo-Songs werden importiert und ein Intro-+-Outro-Cue mit Ziel in 40 Sekunden angelegt. **Scharf schalten** plant Intro und Outro auf der Audio-Uhr des Browsers; das Intro startet automatisch, das Outro übernimmt zum Zielpunkt.
+On the Stage choose **Load demo cue**: two synthetic demo songs are imported and an intro + outro cue with a target 40 seconds away is created. **Arm** schedules the intro and outro on the browser's audio clock; the intro starts automatically and the outro takes over at the target time.
 
-Alles bleibt im Browser (IndexedDB). Für zuverlässige Wiedergabe muss der Tab geöffnet und der Bildschirm an bleiben; die App fordert, wo möglich, einen Screen Wake Lock an. Wird der Audio-Kontext vom Browser angehalten, plant die App beim Zurückkehren aus der aktuellen Uhrzeit neu – oder sagt ehrlich, dass der Zielpunkt vorbei ist.
+Everything stays in the browser (IndexedDB). For reliable playback the tab must stay open and the screen on; where supported, the app requests a Screen Wake Lock. If the browser suspends the audio context, the app reschedules from the current wall clock when it returns – or honestly reports that the target time has passed.
 
-## iOS-App starten
+**Showcase on the web:** With a complete cue, choose **Showcase** on the Stage. The view fills the screen with the dark stage and the large countdown only; the page chrome disappears. The browser's fullscreen mode is requested on entry; if it is declined or unavailable, Showcase still fills the viewport. Press `Esc`, use **Exit showcase**, or leave fullscreen to return to the Stage. The timer stays in sync with the cue and audio is not interrupted.
 
-Voraussetzung: macOS mit Xcode 15 oder neuer (iOS-17-SDK) und ein iPhone-Simulator oder -Gerät.
+## Start the iOS app
 
-1. `ios/NewYearMusic.xcodeproj` in Xcode öffnen.
-2. Schema **NewYearMusic** und als Ziel einen iPhone-Simulator (z. B. iPhone 15) wählen.
-3. Für ein echtes Gerät unter *Signing & Capabilities* ein Team setzen (Bundle-ID `de.newyearmusic.app`).
-4. Mit `⌘R` starten, in der App **Beispiel-Cue laden** antippen und **Scharf schalten**.
-5. Tests: `⌘U` bzw. `xcodebuild test -project NewYearMusic.xcodeproj -scheme NewYearMusic -destination 'platform=iOS Simulator,name=iPhone 15'`.
+Requirement: macOS with Xcode 15 or newer (iOS 17 SDK) and an iPhone simulator or device.
 
-Details zu Aufbau, Hintergrundwiedergabe, lokalen Mitteilungen und Grenzen stehen in [`ios/README.md`](ios/README.md). Die iOS-App nutzt SwiftUI und AVAudioEngine, keine externen Pakete. Die Demo-Musik ist auch dort gebündelt.
+1. Open `ios/NewYearMusic.xcodeproj` in Xcode.
+2. Choose the **NewYearMusic** scheme and an iPhone simulator (for example iPhone 15) or a connected iPhone as the destination.
+3. For a real device, set a team under *Signing & Capabilities* (bundle ID `de.newyearmusic.app`).
+4. Run with `⌘R`, tap **Load demo cue** in the app and then **Arm**.
+5. Tests: `⌘U` or `xcodebuild test -project NewYearMusic.xcodeproj -scheme NewYearMusic -destination 'platform=iOS Simulator,name=iPhone 15'`.
 
-> **Wichtig:** In der Umgebung, in der dieses Repository entstand, gab es kein macOS und kein Xcode. Die iOS-App wurde deshalb **nicht kompiliert und nicht ausgeführt**. Geprüft wurden nur Projektstruktur, Referenzen, Info.plist, Assets und Dateibestand über `python3 ios/tools/validate_project.py` sowie eine Syntaxprüfung der Swift-Dateien. Der erste echte Build und die XCTest-Suite stehen noch aus.
+Details about structure, background playback, local notifications and limits are in [`ios/README.md`](ios/README.md). The iOS app uses SwiftUI and AVAudioEngine and no external packages. The demo music is bundled there as well.
 
-## Projektstruktur
+> **Important:** The environment in which this repository was created had no macOS and no Xcode. The iOS app was therefore **not compiled and not run with Xcode**. Only the project structure, references, Info.plist, assets and file inventory were checked with `python3 ios/tools/validate_project.py`, together with a syntax review of the Swift files. The first real build and the XCTest suite are still pending.
+
+## Project structure
 
 ```
-web/                    Web-App (React 19, TypeScript, Vite 8, Vitest)
-  src/lib/timing.ts     reine Zeitmathematik + Phasenmodell (Quelle für Engine, UI, Tests)
-  src/lib/audioEngine.ts  Web Audio: Scheduling auf der AudioContext-Uhr, Latenzausgleich, Resync
-  src/lib/format.ts     deutsche Formatierung, Zeitzonen-Umrechnung, Schnellwahl
-  src/lib/db.ts         IndexedDB (Tracks inkl. Blob, Cues, Einstellungen)
-  src/components/       Stage, CueSheet, Timeline, WaveformPicker, LibraryView, Icons
-  src/styles.css        Designsystem „Zeitpartitur“ inkl. responsiver Regeln
-  public/               Demo-Musik, lokale Schriften (OFL), Icons, Manifest
-ios/                    native iPhone-App (SwiftUI, iOS 17+, AVAudioEngine)
+web/                    Web app (React 19, TypeScript, Vite 8, Vitest)
+  src/lib/timing.ts     pure timing math + phase model (source for engine, UI, tests)
+  src/lib/audioEngine.ts  Web Audio: scheduling on the AudioContext clock, latency compensation, resync
+  src/lib/format.ts     English formatting, time zone conversion, quick picks
+  src/lib/db.ts         IndexedDB (tracks incl. blob, cues, settings)
+  src/components/       Stage, CueSheet, Showcase, Timeline, WaveformPicker, LibraryView, Icons
+  src/styles.css        “Time Score” design system incl. responsive and showcase rules
+  public/               demo music, local fonts (OFL), icons, manifest
+ios/                    native iPhone app (SwiftUI, iOS 17+, AVAudioEngine)
   NewYearMusic.xcodeproj/
-  NewYearMusic/         Models, Timing/CuePlanner, Audio, Persistence, Design, Views
-  NewYearMusicTests/    XCTest-Suite für die Zeitlogik
-  tools/                Projekt-, Icon- und Demo-Generator sowie statische Prüfung
-scripts/                Synthese der Demo-Musik (Python, Standardbibliothek)
-DESIGN.md               Designsystem und Gestaltungsregeln
-PRODUCT.md              Produktkontext
+  NewYearMusic/         Models, Timing/CuePlanner, Audio, Persistence, Design, Views (incl. ShowcaseView)
+  NewYearMusicTests/    XCTest suite for the timing logic
+  tools/                project, icon and demo generators plus static validation
+scripts/                demo music synthesis (Python standard library)
+DESIGN.md               design system and visual rules
+PRODUCT.md              product context
 ```
 
-Die zwei zuerst geschriebenen Arbeitspläne (`docs/plans/web.md`, `docs/plans/ios.md`) sind bewusst **nicht** Teil des Repositories und stehen nur lokal.
+The two initial working plans (`docs/plans/web.md`, `docs/plans/ios.md`) are deliberately **not** part of the repository and exist only locally.
 
-## Zeitsteuerung in Kürze
+## Timing in brief
 
-- **Ein Song:** Ziel `T`, Zielmarke `P`, Dauer `D` → Start `T − P`, Ende `T + (D − P)`. Die Position wird aus der Wanduhr abgeleitet.
-- **Intro + Outro:** Intro-Start `T − D_Intro`, Outro-Start `T`, Ende `T + D_Outro`.
-- **Web:** Quellen werden als `AudioBufferSourceNode` mit `start(when, offset)` auf der `AudioContext`-Uhr geplant, nicht per Timer. Die Ausgabelatenz (`baseLatency + outputLatency`, begrenzt auf 0,5 s) wird herausgerechnet. Bei späterem Einstieg sorgt ein kleiner Vorlauf plus Offset dafür, dass Zielmarke und Übergabe trotzdem exakt sitzen. Nach Suspendierung wird anhand eines monotonen Ankers neu geplant.
-- **iOS:** `AVAudioEngine` mit Host-Time-Scheduling in `PlaybackEngine.swift`, Audio-Session für Hintergrundwiedergabe, lokale Mitteilung zur Startzeit, Resync nach Unterbrechungen. Die reine Planungslogik liegt in `CuePlanner.swift` und wird von den XCTests abgedeckt.
+- **One song:** target `T`, target mark `P`, duration `D` → start `T − P`, end `T + (D − P)`. The position is derived from the wall clock.
+- **Intro + Outro:** intro start `T − D_Intro`, outro start `T`, end `T + D_Outro`.
+- **Web:** sources are scheduled as `AudioBufferSourceNode` with `start(when, offset)` on the `AudioContext` clock, not with a timer. Output latency (`baseLatency + outputLatency`, capped at 0.5 s) is subtracted. On a late join, a small lead plus offset keeps the target mark and the handover exact. After suspension the schedule is rebuilt from a monotonic anchor.
+- **iOS:** `AVAudioEngine` with host-time scheduling in `PlaybackEngine.swift`, an audio session for background playback, a local notification for the start time and resync after interruptions. The pure planning logic lives in `CuePlanner.swift` and is covered by the XCTests.
 
-## Demo-Musik und Schriften
+## Demo music and fonts
 
-- Die Demo-Tracks „Night Signal“ (24 s) und „First Light“ (30 s) sind mit [`scripts/generate_demo_audio.py`](scripts/generate_demo_audio.py) selbst synthetisiert und als MP3 (160 kbit/s) in `web/public/demo/` bzw. `ios/NewYearMusic/Resources/Demo/` gebündelt. Keine fremden Aufnahmen, keine Lizenzfragen.
-- Schriften: **Bricolage Grotesque** (Display, Ziffern) und **Hanken Grotesk** (UI), selbst gehostet unter `web/public/fonts/` mit den SIL-OFL-Lizenztexten `OFL-BricolageGrotesque.txt` und `OFL-HankenGrotesk.txt`. Die iOS-App nutzt die Systemschrift (SF).
+- The demo tracks “Night Signal” (24 s) and “First Light” (30 s) are synthesised by [`scripts/generate_demo_audio.py`](scripts/generate_demo_audio.py) and bundled as MP3 (160 kbit/s) in `web/public/demo/` and `ios/NewYearMusic/Resources/Demo/`. No third-party recordings, no licensing questions.
+- Fonts: **Bricolage Grotesque** (display, digits) and **Hanken Grotesk** (UI), self-hosted under `web/public/fonts/` with the SIL OFL licence texts `OFL-BricolageGrotesque.txt` and `OFL-HankenGrotesk.txt`. The iOS app uses the system font (SF).
 
-## Was geprüft ist – und was nicht
+## What was checked – and what was not
 
-**Geprüft (Web):**
+**Checked (web):**
 
-- `npx tsc --noEmit` fehlerfrei, `npm run build` erfolgreich, 45/45 Vitest-Tests grün (Zeitmathematik, zu spät/beendet, Paar-Übergänge, Latenzausgleich, Zeitzonen, Schnellwahl, Formatierung).
-- Im echten Chromium-Browser (automatisiert, Desktop 1440×900 und Mobil 390×844) durchgespielt und per Screenshot geprüft:
-  - Demo-Paar-Cue: scharf schalten → Intro startet automatisch nach Countdown → zum Zielpunkt wechselt die Anzeige auf das Outro (Position 0:00) → Cue endet mit „Beendet“ und Wiederholungsoptionen.
-  - Einzel-Song-Cue: Song und Zielmarke wählen, Zeitpunkt setzen, speichern, laden nach Reload; Einstieg im laufenden Song, Zielmarke erreicht bei 0:05 zum richtigen Zeitpunkt, Song läuft weiter bis zum Ende.
-  - Zielpunkt verpasst: „Zielpunkt vorbei“, kein Auto-Start, „Ab Zielmarke“ startet freie Wiedergabe, Stoppen funktioniert.
-  - Song-Upload: gültige MP3 wird dekodiert, mit Dauer/Größe/Wellenform in der Bibliothek geführt; ungültige Datei liefert eine verständliche Fehlermeldung.
-  - Validierung leerer Cues, Duplizieren und Löschen von Cues, Persistenz über Reload, keine horizontalen Überläufe auf 390 px.
-- Die tatsächliche hörbare Ausgabe (Lautsprecher/Kopfhörer) und das Verhalten bei gesperrtem Bildschirm oder suspendiertem Tab konnten im Headless-Browser nicht überprüft werden; die Zeitplanung ist über DOM-Zustände, Logs und Unit-Tests belegt.
+- `npx tsc --noEmit` passes, `npm run build` succeeds, and the Vitest suite for timing and formatting is green (timing math, late/finished, pair transitions, latency compensation, time zones, quick picks, formatting).
+- Played through in a real Chromium browser (automated, desktop 1440×900 and mobile 390×844) and reviewed via screenshots:
+  - Demo pair cue: arm → intro starts automatically after the countdown → at the target the display switches to the outro (position 0:00) → cue ends with “Finished” and replay options.
+  - Single-song cue: choose song and target mark, set the time, save, reload and load again; join mid-song, target mark reached at 0:05 at the right time, song keeps playing to the end.
+  - Missed target: “Target missed”, no auto start, “From target mark” starts free play, Stop works.
+  - Song upload: a valid MP3 is decoded and listed in the library with duration, size and waveform; an invalid file produces a clear error message.
+  - Validation of empty cues, duplicating and deleting cues, persistence across reloads, no horizontal overflow at 390 px.
+  - English interface and Showcase (headless Chrome, 1440×900 and 390×844): page in English, no old German labels; Showcase hides masthead, tabs, cue sheet, library and timeline, requests native fullscreen, shows the live four-unit countdown (2×2 grid on mobile) with caption and status, keeps focus on “Exit showcase”, exits via `Esc`, “Exit showcase” and the fullscreen toggle, and returns focus to the Showcase button; no horizontal overflow and no console errors.
+- Actual audible output (speakers/headphones) and behaviour with a locked screen or suspended tab could not be checked in the headless browser; timing is verified through DOM states, logs and unit tests. Showcase on real mobile Safari, where native fullscreen for page elements may be unavailable, still needs a manual device check; in that case the full-viewport overlay is used.
 
-**Nicht geprüft (iOS):**
+**Not checked (iOS):**
 
-- Kein Build, kein Simulatorlauf, keine XCTest-Ausführung, keine visuelle Prüfung der iOS-Oberfläche – dafür fehlte Xcode/macOS.
-- Die `project.pbxproj` ist von Hand erzeugt; mögliche Compilerfehler oder Projektkorrekturen in Xcode sind nicht ausgeschlossen.
-- Hintergrundwiedergabe, lokale Mitteilungen, Unterbrechungen und Latenz auf echten Geräten müssen in Xcode getestet werden.
+- No build, no simulator run, no XCTest run, no visual review of the iOS interface – Xcode/macOS were not available. This also applies to the English copy and the Showcase full-screen cover.
+- The `project.pbxproj` is generated by hand-written Python; possible compiler errors or project adjustments in Xcode are not excluded.
+- Background playback, local notifications, interruptions and latency on real devices still need testing in Xcode.
 
-## Offene Punkte
+## Open points
 
-1. iOS-Projekt in Xcode öffnen, bauen und die XCTests laufen lassen; Fehler beheben.
-2. Auf echter Hardware prüfen: hörbare Zielgenauigkeit (Web und iOS), Bluetooth-/Kopfhörer-Latenz, Hintergrund-/Sperrbildschirmverhalten, Wake Lock, lokale Mitteilungen.
-3. Web auf echten Mobilgeräten (insbesondere iOS Safari) testen; native Datums-/Uhrzeitfelder folgen dort der Gerätesprache.
+1. Open the iOS project in Xcode, build it and run the XCTests; fix any errors.
+2. Check on real hardware: audible timing accuracy (web and iOS), Bluetooth/headphone latency, background and lock-screen behaviour, Wake Lock, local notifications.
+3. Test the web app on real mobile devices (especially iOS Safari); native date/time fields follow the device language there. Check Showcase on a real phone.

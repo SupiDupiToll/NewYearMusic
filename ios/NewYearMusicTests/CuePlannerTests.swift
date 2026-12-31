@@ -65,7 +65,7 @@ final class CuePlannerTests: XCTestCase {
         return (plan, introID, outroID)
     }
 
-    // MARK: - Start, Ziel, Ende
+    // MARK: - Start, target, end
 
     func testSingleStartAndEndAreDerivedFromMark() {
         let target = berlinDate(2026, 12, 31, 23, 59, 59)
@@ -88,30 +88,30 @@ final class CuePlannerTests: XCTestCase {
     }
 
     func testCountdownRoundsUpAndSplitsIntoParts() {
-        let parts = CueFormat.countdownParts(remaining: 90061.2) // 1 Tag, 1 Std, 1 Min, 1,2 Sek
+        let parts = CueFormat.countdownParts(remaining: 90061.2) // 1 day, 1 hr, 1 min, 1.2 sec
         XCTAssertEqual(parts.days, 1)
         XCTAssertEqual(parts.hours, 1)
         XCTAssertEqual(parts.minutes, 1)
         XCTAssertEqual(parts.seconds, 2)
-        XCTAssertEqual(parts.mainText, "1 T 01:01:02")
+        XCTAssertEqual(parts.mainText, "1d 01:01:02")
         XCTAssertEqual(CueFormat.countdownParts(remaining: 0).mainText, "00:00:00")
         XCTAssertEqual(CueFormat.countdownParts(remaining: -12).totalSeconds, 0)
         XCTAssertEqual(CueFormat.countdownParts(remaining: 0.01).seconds, 1)
         XCTAssertEqual(CueFormat.clock(90), "1:30")
-        XCTAssertEqual(CueFormat.clockWithTenths(90.37), "1:30,3")
+        XCTAssertEqual(CueFormat.clockWithTenths(90.37), "1:30.3")
     }
 
-    // MARK: - Warten und Einstieg
+    // MARK: - Waiting and entry
 
     func testPlanEntryWaitsBeforeStartAndSchedulesBothPairSources() {
         let target = berlinDate(2026, 12, 31, 23, 59, 59)
         let (plan, introID, outroID) = makePairPlan(intro: 30, outro: 45, target: target)
-        let now = target.addingTimeInterval(-120) // zwei Minuten vorher
+        let now = target.addingTimeInterval(-120) // two minutes before
 
         let entry = CuePlanner.planEntry(plan: plan, now: now, latency: 0.02, lead: 0.06)
 
         guard case .wait(let sources) = entry else {
-            return XCTFail("Erwartet: wait, erhalten: \(entry)")
+            return XCTFail("Expected wait, got: \(entry)")
         }
         XCTAssertEqual(sources.count, 2)
         XCTAssertEqual(sources[0].role, .intro)
@@ -134,7 +134,7 @@ final class CuePlannerTests: XCTestCase {
         let entry = CuePlanner.planEntry(plan: plan, now: now)
 
         guard case .wait(let sources) = entry else {
-            return XCTFail("Erwartet: wait")
+            return XCTFail("Expected wait")
         }
         XCTAssertEqual(sources.count, 1)
         XCTAssertEqual(sources[0].role, .song)
@@ -146,21 +146,21 @@ final class CuePlannerTests: XCTestCase {
     func testSingleJoinsMidSongWithLatencyCompensation() {
         let target = Date(timeIntervalSince1970: 2_000_000_000)
         let (plan, _) = makeSinglePlan(mark: 90, duration: 240, target: target)
-        let now = plan.startAt.addingTimeInterval(40) // 40 s nach idealem Start, 50 s vor T
+        let now = plan.startAt.addingTimeInterval(40) // 40 s after ideal start, 50 s before T
         let latency = 0.08
         let lead = 0.06
 
         let entry = CuePlanner.planEntry(plan: plan, now: now, latency: latency, lead: lead)
 
         guard case .join(let sources) = entry else {
-            return XCTFail("Erwartet: join")
+            return XCTFail("Expected join")
         }
         XCTAssertEqual(sources.count, 1)
         XCTAssertEqual(sources[0].role, .song)
         XCTAssertEqual(sources[0].startAt, now.addingTimeInterval(lead + latency))
         XCTAssertEqual(sources[0].offsetSeconds, 40 + lead + latency, accuracy: 0.0001)
         XCTAssertEqual(sources[0].remainingSeconds, 240 - (40 + lead + latency), accuracy: 0.0001)
-        // Bei hörbarem Start ist die Zielmarke noch nicht erreicht:
+        // At the audible start, the target mark has not been reached yet:
         XCTAssertLessThan(sources[0].offsetSeconds, 90)
     }
 
@@ -172,9 +172,9 @@ final class CuePlannerTests: XCTestCase {
         let entry = CuePlanner.planEntry(plan: plan, now: now, latency: 0.03, lead: 0.06)
 
         guard case .join(let sources) = entry else {
-            return XCTFail("Erwartet: join")
+            return XCTFail("Expected join")
         }
-        // Position beim hörbaren Start + Restzeit bis T = Zielmarke.
+        // Position at the audible start + remaining time until T = target mark.
         let source = sources[0]
         let remainingUntilTarget = target.timeIntervalSince(source.startAt)
         XCTAssertEqual(source.offsetSeconds + remainingUntilTarget, 90, accuracy: 0.0001)
@@ -183,14 +183,14 @@ final class CuePlannerTests: XCTestCase {
     func testPairJoinsMidIntroAndSchedulesOutroOnTarget() {
         let target = berlinDate(2026, 12, 31, 23, 59, 59)
         let (plan, introID, outroID) = makePairPlan(intro: 30, outro: 45, target: target)
-        let now = target.addingTimeInterval(-12) // Intro läuft seit 18 s
+        let now = target.addingTimeInterval(-12) // intro has been running for 18 s
         let latency = 0.05
         let lead = 0.06
 
         let entry = CuePlanner.planEntry(plan: plan, now: now, latency: latency, lead: lead)
 
         guard case .join(let sources) = entry else {
-            return XCTFail("Erwartet: join")
+            return XCTFail("Expected join")
         }
         XCTAssertEqual(sources.count, 2)
 
@@ -201,7 +201,7 @@ final class CuePlannerTests: XCTestCase {
         let expectedIntroOffset = 18 + lead + latency
         XCTAssertEqual(intro.offsetSeconds, expectedIntroOffset, accuracy: 0.0001)
         XCTAssertEqual(intro.offsetSeconds + intro.remainingSeconds, 30, accuracy: 0.0001)
-        // Intro endet rechnerisch exakt zum Zielpunkt.
+        // The intro ends mathematically exactly at the target.
         XCTAssertEqual(intro.startAt.addingTimeInterval(intro.remainingSeconds), target, accuracy: 0.0001)
 
         let outro = sources[1]
@@ -215,18 +215,18 @@ final class CuePlannerTests: XCTestCase {
     func testPairStartsFromBeginningWhenExactlyAtIdealStart() {
         let target = Date(timeIntervalSince1970: 2_000_000_000)
         let (plan, _, _) = makePairPlan(intro: 30, outro: 45, target: target)
-        let now = plan.startAt.addingTimeInterval(-0.11) // audibleNow == plan.startAt bei lead .06 + latency .05
+        let now = plan.startAt.addingTimeInterval(-0.11) // audibleNow == plan.startAt with lead .06 + latency .05
 
         let entry = CuePlanner.planEntry(plan: plan, now: now, latency: 0.05, lead: 0.06)
 
         guard case .wait(let sources) = entry else {
-            return XCTFail("Erwartet: wait")
+            return XCTFail("Expected wait")
         }
         XCTAssertEqual(sources[0].offsetSeconds, 0, accuracy: 0.0001)
         XCTAssertEqual(sources[0].startAt, plan.startAt)
     }
 
-    // MARK: - Zu spät und beendet
+    // MARK: - Late and finished
 
     func testSingleIsLateAfterTargetAndOffersMarkAndBeginning() {
         let target = Date(timeIntervalSince1970: 2_000_000_000)
@@ -236,7 +236,7 @@ final class CuePlannerTests: XCTestCase {
         let entry = CuePlanner.planEntry(plan: plan, now: now)
 
         guard case .late(let state) = entry else {
-            return XCTFail("Erwartet: late")
+            return XCTFail("Expected late")
         }
         XCTAssertEqual(state.missedBy, 5, accuracy: 0.0001)
         XCTAssertEqual(state.options.map(\.choice), [.singleFromMark, .singleFromBeginning])
@@ -263,7 +263,7 @@ final class CuePlannerTests: XCTestCase {
         let entry = CuePlanner.planEntry(plan: plan, now: now, latency: latency, lead: lead)
 
         guard case .late(let state) = entry else {
-            return XCTFail("Erwartet: late")
+            return XCTFail("Expected late")
         }
         XCTAssertEqual(state.missedBy, 5, accuracy: 0.0001)
         XCTAssertEqual(state.options.map(\.choice), [.outroFromBeginning, .outroAligned])
@@ -290,7 +290,7 @@ final class CuePlannerTests: XCTestCase {
         let entry = CuePlanner.planEntry(plan: plan, now: now)
         XCTAssertEqual(entry, .finished(endedAt: plan.endAt))
 
-        // Auch nach Ende bleibt eine Wiederholung möglich:
+        // A repeat stays possible even after the end:
         let options = CuePlanner.replayOptions(plan: plan, now: now)
         XCTAssertEqual(options.map(\.choice), [.singleFromMark, .singleFromBeginning])
     }
@@ -326,7 +326,7 @@ final class CuePlannerTests: XCTestCase {
         XCTAssertEqual(source.offsetSeconds, 5.10, accuracy: 0.0001)
     }
 
-    // MARK: - Ideale Timeline
+    // MARK: - Ideal timeline
 
     func testIdealStateSingleTransitionsAtTarget() {
         let target = Date(timeIntervalSince1970: 2_000_000_000)
@@ -371,10 +371,10 @@ final class CuePlannerTests: XCTestCase {
         XCTAssertEqual(post.position, 10, accuracy: 0.0001)
     }
 
-    // MARK: - Mitternacht und Zeitumstellung
+    // MARK: - Midnight and daylight saving time
 
     func testNewYearsEveMidnightInBerlin() {
-        let target = berlinDate(2026, 12, 31, 23, 59, 59) // 31.12.2026 23:59:59 MEZ
+        let target = berlinDate(2026, 12, 31, 23, 59, 59) // 31 Dec 2026 23:59:59 CET
         let (plan, _) = makeSinglePlan(mark: 90, duration: 240, target: target)
 
         let start = plan.startAt
@@ -393,7 +393,7 @@ final class CuePlannerTests: XCTestCase {
     }
 
     func testArbitraryTargetInSummerTimeBerlin() {
-        let target = berlinDate(2027, 7, 14, 18, 30, 0) // MESZ (UTC+2)
+        let target = berlinDate(2027, 7, 14, 18, 30, 0) // CEST (UTC+2)
         let (plan, _) = makePairPlan(intro: 30, outro: 45, target: target)
 
         XCTAssertEqual(plan.startAt, berlinDate(2027, 7, 14, 18, 29, 30))
@@ -404,12 +404,12 @@ final class CuePlannerTests: XCTestCase {
     }
 
     func testDSTSpringForwardTargetKeepsAbsoluteInstant() {
-        // In Europa/Berlin springt die Uhr am 28.03.2027 um 02:00 auf 03:00.
-        let target = berlinDate(2027, 3, 28, 3, 0, 0) // MESZ, UTC+2
+        // In Europe/Berlin the clock jumps from 02:00 to 03:00 on 28 Mar 2027.
+        let target = berlinDate(2027, 3, 28, 3, 0, 0) // CEST, UTC+2
         let (plan, _) = makeSinglePlan(mark: 120, duration: 300, target: target)
 
-        // 2 Minuten vorher ist 01:58 MEZ – die Wanduhr überspringt 02:00–02:59.
-        // Der Start liegt exakt 120 Sekunden vor dem Ziel, alsoreal 01:58:00 MEZ.
+        // Two minutes earlier is 01:58 CET – the wall clock skips 02:00–02:59.
+        // The start lies exactly 120 seconds before the target, so really 01:58:00 CET.
         XCTAssertEqual(plan.startAt, target.addingTimeInterval(-120))
         XCTAssertEqual(berlinDate(2027, 3, 28, 1, 58, 0), plan.startAt)
         var calendar = Calendar(identifier: .gregorian)
@@ -417,18 +417,18 @@ final class CuePlannerTests: XCTestCase {
         XCTAssertEqual(calendar.timeZone.secondsFromGMT(for: plan.startAt), 3600)
         XCTAssertEqual(calendar.timeZone.secondsFromGMT(for: target), 7200)
 
-        // Einstieg 60 s vor dem Ziel: Songposition bleibt 60 s, unabhängig von der Uhrumstellung.
+        // Entry 60 s before the target: song position stays 60 s, regardless of the clock change.
         let now = target.addingTimeInterval(-60)
         let entry = CuePlanner.planEntry(plan: plan, now: now, latency: 0, lead: 0)
         guard case .join(let sources) = entry else {
-            return XCTFail("Erwartet: join")
+            return XCTFail("Expected join")
         }
         XCTAssertEqual(sources[0].offsetSeconds, 60, accuracy: 0.0001)
     }
 
     func testDSTFallBackTargetKeepsAbsoluteInstant() {
-        // Am 25.10.2026 wird in Europa/Berlin um 03:00 MESZ auf 02:00 MEZ zurückgestellt.
-        // Ziel ist 04:00 MEZ (UTC+1). 90 Minuten vorher ist 02:30 MEZ (UTC+1, zweiter Durchlauf).
+        // On 25 Oct 2026 the clock in Europe/Berlin goes back from 03:00 CEST to 02:00 CET.
+        // The target is 04:00 CET (UTC+1). 90 minutes earlier is 02:30 CET (UTC+1, second pass).
         let target = berlinDate(2026, 10, 25, 4, 0, 0)
         let (plan, _) = makeSinglePlan(mark: 5400, duration: 7200, target: target)
         var calendar = Calendar(identifier: .gregorian)
@@ -439,7 +439,7 @@ final class CuePlannerTests: XCTestCase {
         let components = calendar.dateComponents([.hour, .minute], from: plan.startAt)
         XCTAssertEqual(components.hour, 2)
         XCTAssertEqual(components.minute, 30)
-        // 2,5 Stunden vor dem Ziel (01:30) gilt noch Sommerzeit (MESZ, UTC+2).
+        // 2.5 hours before the target (01:30), summer time still applies (CEST, UTC+2).
         let beforeFold = target.addingTimeInterval(-9000)
         XCTAssertEqual(calendar.timeZone.secondsFromGMT(for: beforeFold), 7200)
         let beforeComponents = calendar.dateComponents([.hour, .minute], from: beforeFold)
@@ -448,7 +448,7 @@ final class CuePlannerTests: XCTestCase {
         XCTAssertEqual(plan.startAt.addingTimeInterval(5400), target)
     }
 
-    // MARK: - Validierung
+    // MARK: - Validation
 
     func testEmptyTitleIsRejected() {
         let id = UUID()
@@ -540,22 +540,22 @@ final class CuePlannerTests: XCTestCase {
         }
     }
 
-    func testValidationMessageReturnsGermanHintOrNil() {
+    func testValidationMessageReturnsEnglishHintOrNil() {
         let id = UUID()
         let track = makeTrack(id: id, duration: 100)
         let tracks = [id: track]
 
         XCTAssertEqual(
             CuePlanner.validationMessage(title: " ", timing: .single(trackId: id, markSeconds: 10), targetAt: Date(), tracksByID: tracks),
-            "Gib deinem Cue einen Titel."
+            "Give your cue a title."
         )
         XCTAssertEqual(
             CuePlanner.validationMessage(title: "Cue", timing: nil, targetAt: Date(), tracksByID: tracks),
-            "Wähle die Songs für den Cue."
+            "Choose the songs for the cue."
         )
         XCTAssertEqual(
             CuePlanner.validationMessage(title: "Cue", timing: .single(trackId: id, markSeconds: 100), targetAt: Date(), tracksByID: tracks),
-            "Die Zielmarke muss innerhalb des Songs liegen."
+            "The target mark must be inside the song."
         )
         XCTAssertNil(CuePlanner.validationMessage(title: "Cue", timing: .single(trackId: id, markSeconds: 42), targetAt: Date(), tracksByID: tracks))
     }

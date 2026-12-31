@@ -33,6 +33,7 @@ import { BrandMark, Icon } from './components/Icon';
 import { Stage } from './components/Stage';
 import { CueSheet } from './components/CueSheet';
 import { LibraryView } from './components/LibraryView';
+import { Showcase } from './components/Showcase';
 
 type ToastKind = 'success' | 'error' | 'info';
 interface Toast {
@@ -108,6 +109,7 @@ export default function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [showcase, setShowcase] = useState(false);
 
   const localTz = useMemo(() => localTimeZone(), []);
 
@@ -115,7 +117,7 @@ export default function App() {
     setToast({ id: Date.now() + Math.random(), kind, text });
   }, []);
 
-  // Uhr für Countdown und Live-Anzeige.
+  // Clock for countdown and live display.
   useEffect(() => {
     const tick = () => setNow(Date.now());
     const id = window.setInterval(tick, 200);
@@ -129,7 +131,7 @@ export default function App() {
     };
   }, []);
 
-  // Toast automatisch ausblenden.
+  // Hide toast automatically.
   useEffect(() => {
     if (!toast) return;
     const timeout = window.setTimeout(
@@ -139,7 +141,7 @@ export default function App() {
     return () => window.clearTimeout(timeout);
   }, [toast]);
 
-  // Bibliothek und gespeicherten Entwurf laden.
+  // Load library and saved draft.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -165,7 +167,7 @@ export default function App() {
         if (!cancelled) {
           notify(
             'error',
-            `${errorMessage(error, 'Der lokale Speicher konnte nicht geladen werden.')} Die App läuft ohne gespeicherte Daten weiter.`,
+            `${errorMessage(error, 'The local storage could not be loaded.')} The app continues without saved data.`,
           );
         }
       } finally {
@@ -177,7 +179,7 @@ export default function App() {
     };
   }, [notify]);
 
-  // Entwurf und Tab lokal sichern.
+  // Save draft and tab locally.
   useEffect(() => {
     if (!hydrated) return;
     void setSetting('draft', draft).catch(() => undefined);
@@ -208,7 +210,7 @@ export default function App() {
     [draft.timing, draft.targetAt, durations],
   );
 
-  /** Jede Änderung am Cue stoppt eine laufende Wiedergabe und markiert den Entwurf als geändert. */
+  /** Every change to the cue stops playback and marks the draft as changed. */
   const editDraft = useCallback(
     (updater: (current: CueDraft) => CueDraft) => {
       engine.stop();
@@ -338,12 +340,12 @@ export default function App() {
         notify(
           'success',
           target === 'library'
-            ? `„${track.title}“ ist jetzt in der Songbibliothek.`
-            : `„${track.title}“ geladen · ${Math.floor(track.duration / 60)}:${String(Math.floor(track.duration % 60)).padStart(2, '0')} min.`,
+            ? `“${track.title}” is now in the song library.`
+            : `“${track.title}” loaded · ${Math.floor(track.duration / 60)}:${String(Math.floor(track.duration % 60)).padStart(2, '0')} min.`,
         );
         return track;
       } catch (error) {
-        notify('error', errorMessage(error, 'Die Audiodatei konnte nicht importiert werden.'));
+        notify('error', errorMessage(error, 'The audio file could not be imported.'));
         return null;
       } finally {
         setBusy(null);
@@ -374,7 +376,7 @@ export default function App() {
       durations,
     );
     if (Object.keys(currentIssues).length > 0) {
-      notify('error', currentIssues.title ?? 'Bitte prüfe die markierten Felder.');
+      notify('error', currentIssues.title ?? 'Please check the highlighted fields.');
       return;
     }
     setBusy('save');
@@ -407,9 +409,9 @@ export default function App() {
       setCues((prev) => [...prev.filter((c) => c.id !== cue.id), cue]);
       setDraft(draftFromCue(cue));
       setAttempted(false);
-      notify('success', 'Cue gespeichert.');
+      notify('success', 'Cue saved.');
     } catch (error) {
-      notify('error', errorMessage(error, 'Der Cue konnte nicht gespeichert werden.'));
+      notify('error', errorMessage(error, 'The cue could not be saved.'));
     } finally {
       setBusy(null);
     }
@@ -427,10 +429,10 @@ export default function App() {
       setAttempted(false);
       setTab('stage');
       await setSetting('activeCueId', result.cue.id);
-      notify('success', 'Demo-Cue geladen: Ziel in 40 Sekunden.');
+      notify('success', 'Demo cue loaded: target in 40 seconds.');
       window.scrollTo(0, 0);
     } catch (error) {
-      notify('error', errorMessage(error, 'Der Demo-Cue konnte nicht geladen werden.'));
+      notify('error', errorMessage(error, 'The demo cue could not be loaded.'));
     } finally {
       setBusy(null);
     }
@@ -438,7 +440,7 @@ export default function App() {
 
   const handleNewCue = useCallback(async () => {
     if (busy !== null) return;
-    if (draft.dirty && !window.confirm('Ungespeicherte Änderungen verwerfen und einen neuen Cue beginnen?')) return;
+    if (draft.dirty && !window.confirm('Discard unsaved changes and start a new cue?')) return;
     engine.stop();
     setDraft(createEmptyDraft(draft.timeZone));
     setAttempted(false);
@@ -446,7 +448,7 @@ export default function App() {
     try {
       await setSetting('activeCueId', null);
     } catch {
-      // Der lokale Speicher meldet Fehler bereits beim Laden; der Entwurf bleibt nutzbar.
+      // Local storage already reports errors on load; the draft remains usable.
     }
     window.scrollTo(0, 0);
   }, [busy, draft.dirty, draft.timeZone, engine, notify]);
@@ -459,7 +461,7 @@ export default function App() {
         window.scrollTo(0, 0);
         return;
       }
-      if (draft.dirty && !window.confirm('Ungespeicherte Änderungen verwerfen und diesen Cue öffnen?')) return;
+      if (draft.dirty && !window.confirm('Discard unsaved changes and open this cue?')) return;
       engine.stop();
       setDraft(draftFromCue(cue));
       setAttempted(false);
@@ -467,7 +469,7 @@ export default function App() {
       try {
         await setSetting('activeCueId', cue.id);
       } catch {
-        // siehe oben
+        // see above
       }
       window.scrollTo(0, 0);
     },
@@ -489,9 +491,9 @@ export default function App() {
         };
         await putCue(copy);
         setCues((prev) => [...prev, copy]);
-        notify('success', `Kopie „${copy.title}“ erstellt. Öffne sie, um den Zeitpunkt anzupassen.`);
+        notify('success', `Copy “${copy.title}” created. Open it to change the time.`);
       } catch (error) {
-        notify('error', errorMessage(error, 'Der Cue konnte nicht dupliziert werden.'));
+        notify('error', errorMessage(error, 'The cue could not be duplicated.'));
       }
     },
     [busy, notify],
@@ -500,7 +502,7 @@ export default function App() {
   const handleDeleteCue = useCallback(
     async (cue: Cue) => {
       if (busy !== null) return;
-      if (!window.confirm(`Cue „${cue.title}“ wirklich löschen?`)) return;
+      if (!window.confirm(`Delete cue “${cue.title}”?`)) return;
       try {
         await dbDeleteCue(cue.id);
         setCues((prev) => prev.filter((c) => c.id !== cue.id));
@@ -510,9 +512,9 @@ export default function App() {
           setAttempted(false);
           await setSetting('activeCueId', null);
         }
-        notify('success', 'Cue gelöscht.');
+        notify('success', 'Cue deleted.');
       } catch (error) {
-        notify('error', errorMessage(error, 'Der Cue konnte nicht gelöscht werden.'));
+        notify('error', errorMessage(error, 'The cue could not be deleted.'));
       }
     },
     [busy, draft.id, draft.timeZone, engine, notify],
@@ -524,16 +526,16 @@ export default function App() {
       const usedByCues = cues.filter((cue) => cueUsesTrack(cue, track.id));
       const usedInDraft = trackUsedInTiming(track.id, draft.timing);
       if (usedByCues.length > 0 || usedInDraft) {
-        notify('error', 'Der Song wird noch in einem Cue verwendet. Ändere oder lösche zuerst diesen Cue.');
+        notify('error', 'This song is still used by a cue. Change or delete that cue first.');
         return;
       }
-      if (!window.confirm(`Song „${track.title}“ endgültig aus der Bibliothek löschen?`)) return;
+      if (!window.confirm(`Delete song “${track.title}” permanently from the library?`)) return;
       try {
         await dbDeleteTrack(track.id);
         setTracks((prev) => prev.filter((t) => t.id !== track.id));
-        notify('success', 'Song gelöscht.');
+        notify('success', 'Song deleted.');
       } catch (error) {
-        notify('error', errorMessage(error, 'Der Song konnte nicht gelöscht werden.'));
+        notify('error', errorMessage(error, 'The song could not be deleted.'));
       }
     },
     [busy, cues, draft.timing, notify],
@@ -543,12 +545,12 @@ export default function App() {
     if (busy !== null) return;
     if (!plan) {
       setAttempted(true);
-      notify('error', 'Der Cue ist noch unvollständig. Wähle Songs und prüfe den Zeitpunkt.');
+      notify('error', 'The cue is still incomplete. Choose songs and check the target time.');
       return;
     }
     const armTracks = armTracksFor(draft.timing);
     if (!armTracks) {
-      notify('error', 'Ein gewählter Song fehlt in der Bibliothek. Wähle ihn neu.');
+      notify('error', 'A selected song is missing from the library. Choose it again.');
       return;
     }
     setBusy('arm');
@@ -566,7 +568,7 @@ export default function App() {
       if (busy !== null || !plan) return;
       const armTracks = armTracksFor(draft.timing);
       if (!armTracks) {
-        notify('error', 'Ein gewählter Song fehlt in der Bibliothek. Wähle ihn neu.');
+        notify('error', 'A selected song is missing from the library. Choose it again.');
         return;
       }
       setBusy('arm');
@@ -590,15 +592,40 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
 
+  const handleShowcase = useCallback(() => {
+    setToast(null);
+    setShowcase(true);
+  }, []);
+
+  const handleShowcaseExit = useCallback(() => {
+    setShowcase(false);
+    window.requestAnimationFrame(() => {
+      document.getElementById('showcase-button')?.focus();
+    });
+  }, []);
+
   if (!hydrated) {
     return (
       <div className="app-shell">
         <div className="boot" role="status" aria-live="polite">
           <BrandMark size={44} />
           <p className="boot-name">NYM</p>
-          <p className="boot-text">Bibliothek wird geladen…</p>
+          <p className="boot-text">Loading library…</p>
         </div>
       </div>
+    );
+  }
+
+  if (showcase) {
+    return (
+      <Showcase
+        draft={draft}
+        plan={plan}
+        tracks={tracks}
+        now={now}
+        engine={engineSnap}
+        onExit={handleShowcaseExit}
+      />
     );
   }
 
@@ -609,14 +636,14 @@ export default function App() {
           <BrandMark size={32} />
           <span className="brand-name">NYM</span>
         </div>
-        <nav className="tabs" aria-label="Hauptbereiche">
+        <nav className="tabs" aria-label="Main sections">
           <button
             type="button"
             className={`tab${tab === 'stage' ? ' is-active' : ''}`}
             aria-current={tab === 'stage' ? 'page' : undefined}
             onClick={() => switchTab('stage')}
           >
-            Bühne
+            Stage
           </button>
           <button
             type="button"
@@ -624,11 +651,11 @@ export default function App() {
             aria-current={tab === 'library' ? 'page' : undefined}
             onClick={() => switchTab('library')}
           >
-            Bibliothek
+            Library
             {cues.length > 0 && <span className="tab-count">{cues.length}</span>}
           </button>
         </nav>
-        <div className="live-clock" aria-label={`Aktuelle Uhrzeit: ${formatLiveClock(now, localTz)}`}>
+        <div className="live-clock" aria-label={`Current time: ${formatLiveClock(now, localTz)}`}>
           <span className="clock-dot" aria-hidden="true" />
           <span className="clock-full">{formatLiveClock(now, localTz)}</span>
           <span className="clock-short">{formatClock(now, localTz)}</span>
@@ -649,6 +676,7 @@ export default function App() {
             onStop={handleStop}
             onLate={(choice) => void handleLate(choice)}
             onLoadDemo={() => void handleLoadDemo()}
+            onShowcase={handleShowcase}
           />
           <CueSheet
             draft={draft}
@@ -690,7 +718,7 @@ export default function App() {
         <div className={`toast is-${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'}>
           <Icon name={toast.kind === 'error' ? 'alert' : toast.kind === 'success' ? 'check' : 'info'} size={18} />
           <span>{toast.text}</span>
-          <button type="button" className="toast-close" onClick={() => setToast(null)} aria-label="Hinweis schließen">
+          <button type="button" className="toast-close" onClick={() => setToast(null)} aria-label="Dismiss message">
             <Icon name="close" size={16} />
           </button>
         </div>

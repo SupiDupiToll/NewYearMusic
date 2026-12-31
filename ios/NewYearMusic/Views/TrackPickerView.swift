@@ -1,8 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Sheet zur Auswahl eines Songs für einen Cue. Importiert Audiodateien über
-/// den iOS-Dateiauswähler und wählt sie anschließend direkt aus.
+/// Sheet for choosing a song for a cue. Imports audio files through the
+/// iOS file picker and selects them right afterwards.
 struct TrackPickerView: View {
     let title: String
     @Binding var selectedTrackID: UUID?
@@ -29,7 +29,7 @@ struct TrackPickerView: View {
                         importError = nil
                         showImporter = true
                     } label: {
-                        Label("Audiodatei importieren", systemImage: "square.and.arrow.down")
+                        Label("Import audio file", systemImage: "square.and.arrow.down")
                             .font(.body.weight(.semibold))
                             .frame(minHeight: 44)
                     }
@@ -38,19 +38,19 @@ struct TrackPickerView: View {
                     if isImporting {
                         HStack(spacing: 10) {
                             ProgressView()
-                            Text("Datei wird gelesen und geprüft …")
+                            Text("Reading and checking file …")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                         .frame(minHeight: 44)
                     }
                 } footer: {
-                    Text("MP3, M4A/AAC, WAV oder AIFF · höchstens 50 MB und 20 Minuten. Die Datei bleibt auf diesem Gerät.")
+                    Text("MP3, M4A/AAC, WAV or AIFF · up to 50 MB and 20 minutes. The file stays on this device.")
                 }
 
-                Section("Vorhandene Songs") {
+                Section("Available songs") {
                     if store.tracks.isEmpty {
-                        Text("Noch keine Songs. Importiere oben eine Audiodatei.")
+                        Text("No songs yet. Import an audio file above.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .padding(.vertical, 6)
@@ -65,7 +65,7 @@ struct TrackPickerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button("Done") { dismiss() }
                 }
             }
             .fileImporter(
@@ -120,9 +120,9 @@ struct TrackPickerView: View {
     private func handleImport(_ result: Result<URL, Error>) {
         switch result {
         case .failure(let error):
-            // Abbruch durch den Nutzer ist kein Fehler.
+            // Cancellation by the user is not an error.
             if (error as NSError).code != NSUserCancelledError {
-                importError = "Datei konnte nicht geöffnet werden. (\(error.localizedDescription))"
+                importError = "The file could not be opened. (\(error.localizedDescription))"
             }
         case .success(let url):
             importError = nil

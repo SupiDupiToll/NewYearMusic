@@ -38,26 +38,26 @@ enum PlaybackError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingTrack(let role):
-            return "Der \(role.label)-Song fehlt in der Bibliothek. Bearbeite den Cue neu."
+            return "The \(role.label) song is missing from the library. Edit the cue again."
         case .missingAudioFile(let title):
-            return "Die Audiodatei „\(title)“ fehlt im App-Ordner. Importiere den Song neu."
+            return "The audio file “\(title)” is missing from the app folder. Import the song again."
         case .session(let detail):
-            return "Die Audio-Ausgabe konnte nicht aktiviert werden. (\(detail))"
+            return "Audio output could not be activated. (\(detail))"
         case .engineStart(let detail):
-            return "Die Audio-Engine konnte nicht starten. Prüfe die Audio-Ausgabe und versuche es erneut. (\(detail))"
+            return "The audio engine could not start. Check the audio output and try again. (\(detail))"
         case .scheduling:
-            return "Die Wiedergabe konnte nicht geplant werden. Prüfe den Cue und versuche es erneut."
+            return "Playback could not be scheduled. Check the cue and try again."
         case .noLateOption:
-            return "Dieser Einstieg ist nicht mehr möglich. Der Cue ist beendet."
+            return "This entry is no longer possible. The cue has finished."
         }
     }
 }
 
-/// Native Wiedergabe mit AVAudioEngine und zwei Player-Nodes.
+/// Native playback with AVAudioEngine and two player nodes.
 ///
-/// Der Übergang Intro → Outro wird nicht per Timer ausgelöst, sondern beide
-/// Nodes werden auf derselben Host-Zeit-Achse (`mach_absolute_time()`) geplant.
-/// Die Ausgabelatenz wird von der Zielzeit abgezogen.
+/// The intro → outro handover is not triggered by a timer; instead both
+/// nodes are scheduled on the same host-time axis (`mach_absolute_time()`).
+/// Output latency is subtracted from the target time.
 @MainActor
 @Observable
 final class PlaybackEngine {
@@ -110,10 +110,10 @@ final class PlaybackEngine {
         rebuildEngineGraph(introFile: nil, outroFile: nil)
     }
 
-    // MARK: - Öffentliche Aktionen
+    // MARK: - Public actions
 
-    /// Plant und startet den Cue. Ist der Zielpunkt bereits vorbei, wird NICHT
-    /// automatisch gestartet; der Status wechselt auf `.late`.
+    /// Schedules and starts the cue. If the target time has already passed,
+    /// playback does NOT start automatically; status changes to `.late`.
     func arm(cue: Cue, store: CueStore) {
         let now = Date()
         stopCurrentPlayback(clearMessage: true)
@@ -128,13 +128,13 @@ final class PlaybackEngine {
                 tracksByID: store.tracksByID
             )
 
-            // Schneller Vorab-Test ohne Audio: bereits vorbei oder beendet.
+            // Fast pre-check without audio: already missed or finished.
             let preliminary = CuePlanner.planEntry(plan: plan, now: now, latency: 0, lead: lead)
             switch preliminary {
             case .late:
                 status = .late
                 updateIdleTimer()
-                message = PlaybackMessage(kind: .warning, text: "Der Zielpunkt ist vorbei. Wähle unten, wie du weitermachen willst.")
+                message = PlaybackMessage(kind: .warning, text: "The target time has passed. Choose below how you want to continue.")
                 return
             case .finished:
                 status = .finished
@@ -153,7 +153,7 @@ final class PlaybackEngine {
         }
     }
 
-    /// Startet eine freie Wiedergabe nach dem Zielpunkt (oder eine Wiederholung).
+    /// Starts free play after the target (or a repeat).
     func startLate(choice: LateChoice, cue: Cue, store: CueStore) {
         stopCurrentPlayback(clearMessage: true)
 
@@ -220,39 +220,39 @@ final class PlaybackEngine {
         }
     }
 
-    /// Stoppt die Wiedergabe durch den Nutzer.
+    /// Stops playback by the user.
     func stop() {
         stopCurrentPlayback(clearMessage: true)
         status = .idle
         updateIdleTimer()
     }
 
-    /// Wird vom Store aufgerufen, sobald der aktive Cue geändert oder gelöscht wurde.
+    /// Called by the store as soon as the active cue is changed or deleted.
     func cueDidChange() {
         stopCurrentPlayback(clearMessage: true)
         status = .idle
         updateIdleTimer()
     }
 
-    /// Beim Zurückkehren in den Vordergrund: Nach einer Suspension wird aus der
-    /// Wanduhr neu geplant (oder der verpasste Zeitpunkt ehrlich gemeldet).
+    /// On returning to the foreground: after a suspension, playback is replanned
+    /// from the wall clock (or the missed target is reported honestly).
     func handleForeground(now: Date = Date()) {
         guard status == .armed || status == .playing else { return }
         if let last = lastTickAt, now.timeIntervalSince(last) > suspensionGapThreshold {
             lastTickAt = now
             if lateContext != nil {
                 abandonFreePlay(
-                    text: "Die Wiedergabe wurde angehalten. Du kannst sie unten neu starten."
+                    text: "Playback was paused. You can restart it below."
                 )
             } else {
                 resyncFromWallClock(
-                    reason: "Die App wurde angehalten. Die Wiedergabe wird aus der aktuellen Uhrzeit neu ausgerichtet."
+                    reason: "The app was paused. Playback is being realigned to the current time."
                 )
             }
         }
     }
 
-    // MARK: - Audio laden und Engine aufbauen
+    // MARK: - Load audio and build the engine
 
     private func loadAudio(plan: CuePlan, cue: Cue, store: CueStore) throws -> LoadedAudio {
         var introFile: AVAudioFile?
@@ -315,8 +315,8 @@ final class PlaybackEngine {
         }
     }
 
-    /// Baut eine frische Engine mit zwei Player-Nodes auf. `introNode` spielt
-    /// den Einzelsong oder das Intro, `outroNode` das Outro.
+    /// Builds a fresh engine with two player nodes. `introNode` plays the
+    /// single song or the intro, `outroNode` plays the outro.
     private func rebuildEngineGraph(introFile: AVAudioFile?, outroFile: AVAudioFile?) {
         tickTask?.cancel()
         tickTask = nil
@@ -346,7 +346,7 @@ final class PlaybackEngine {
         return min(0.5, max(0, raw.isFinite ? raw : 0))
     }
 
-    /// Plant alle Quellen eines Einstiegs und startet die Nodes auf der Host-Zeit-Achse.
+    /// Schedules all sources of an entry and starts the nodes on the host-time axis.
     private func schedule(
         source: PlannedAudioStart,
         loaded: LoadedAudio,
@@ -379,16 +379,16 @@ final class PlaybackEngine {
         node.stop()
         node.scheduleSegment(file, startingFrame: startFrame, frameCount: frameCount, at: nil, completionHandler: nil)
 
-        // Renderzeit = hörbarer Start − Ausgabelatenz. Nie in die Vergangenheit planen.
+        // Render time = audible start − output latency. Never schedule in the past.
         let renderDelta = max(0, source.startAt.timeIntervalSince(now) - latency)
         let hostTime = nowHost &+ AVAudioTime.hostTime(forSeconds: renderDelta)
         node.play(at: AVAudioTime(hostTime: hostTime))
         return true
     }
 
-    // MARK: - Einstieg planen und ausführen
+    // MARK: - Plan and run entry
 
-    /// Baut die Engine frisch auf, plant den Einstieg ab jetzt und startet.
+    /// Builds the engine fresh, schedules the entry from now on and starts.
     private func startOrResyncLoaded(notice: String?) throws {
         guard let audio = loaded else { return }
         let plan = audio.plan
@@ -416,8 +416,8 @@ final class PlaybackEngine {
             status = .late
             message = PlaybackMessage(
                 kind: .warning,
-                text: notice.map { "\($0) Der Zielpunkt ist vorbei. Wähle unten, wie du weitermachen willst." }
-                    ?? "Der Zielpunkt ist vorbei. Wähle unten, wie du weitermachen willst."
+                text: notice.map { "\($0) The target time has passed. Choose below how you want to continue." }
+                    ?? "The target time has passed. Choose below how you want to continue."
             )
             updateIdleTimer()
             clearNowPlaying()
@@ -431,7 +431,7 @@ final class PlaybackEngine {
             cueID = nil
             lateContext = nil
             status = .finished
-            message = notice.map { PlaybackMessage(kind: .warning, text: "\($0) Der Cue ist beendet.") }
+            message = notice.map { PlaybackMessage(kind: .warning, text: "\($0) The cue has finished.") }
             updateIdleTimer()
             clearNowPlaying()
             return
@@ -471,7 +471,7 @@ final class PlaybackEngine {
         }
     }
 
-    /// Plant aus der aktuellen Wanduhr neu (nach Suspension, Unterbrechung, Konfigurationswechsel).
+    /// Replans from the current wall clock (after suspension, interruption, configuration change).
     private func resyncFromWallClock(reason: String?) {
         guard let audio = loaded, isActive, !isResyncing else { return }
         isResyncing = true
@@ -491,7 +491,7 @@ final class PlaybackEngine {
         message = PlaybackMessage(kind: .error, text: text)
     }
 
-    // MARK: - Ticker, Zustandsübergänge
+    // MARK: - Ticker, state transitions
 
     private func startTicker() {
         tickTask?.cancel()
@@ -517,13 +517,13 @@ final class PlaybackEngine {
             return
         }
 
-        // Große Lücke → die App wurde vom System angehalten.
+        // Large gap → the app was suspended by the system.
         if let last = lastTickAt, now.timeIntervalSince(last) > suspensionGapThreshold {
             lastTickAt = now
             if lateContext != nil {
-                abandonFreePlay(text: "Die Wiedergabe wurde angehalten. Du kannst sie unten neu starten.")
+                abandonFreePlay(text: "Playback was paused. You can restart it below.")
             } else {
-                resyncFromWallClock(reason: "Die App wurde angehalten. Die Wiedergabe wird aus der aktuellen Uhrzeit neu ausgerichtet.")
+                resyncFromWallClock(reason: "The app was paused. Playback is being realigned to the current time.")
             }
             return
         }
@@ -569,7 +569,7 @@ final class PlaybackEngine {
         message = PlaybackMessage(kind: .warning, text: text)
     }
 
-    // MARK: - Aufräumen
+    // MARK: - Cleanup
 
     private func tearDownPipeline() {
         tickTask?.cancel()
@@ -594,7 +594,7 @@ final class PlaybackEngine {
         }
     }
 
-    // MARK: - Idle-Timer, Hintergrund-Task, Mitteilung
+    // MARK: - Idle timer, background task, notification
 
     private func updateIdleTimer() {
         UIApplication.shared.isIdleTimerDisabled = (status == .armed || status == .playing)
@@ -618,8 +618,8 @@ final class PlaybackEngine {
     private func scheduleStartNotification(at date: Date, cueTitle: String) {
         let interval = date.timeIntervalSinceNow
         guard interval > 0.6 else { return }
-        // Erwartete Cue-ID festhalten: Ein verspäteter Berechtigungs-Callback darf
-        // keine Mitteilung für einen inzwischen gewechselten Cue planen.
+        // Remember the expected cue ID: a late permission callback must not
+        // schedule a notification for a cue that has changed in the meantime.
         let expectedCueID = cueID
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
@@ -634,7 +634,7 @@ final class PlaybackEngine {
                 let identifier = "newyearmusic-start-\(expectedCueID.uuidString)"
                 let content = UNMutableNotificationContent()
                 content.title = "NYM"
-                content.body = "„\(cueTitle)“ startet jetzt."
+                content.body = "“\(cueTitle)” starts now."
                 content.sound = .default
                 let remaining = date.timeIntervalSinceNow
                 guard remaining > 0.5 else { return }
@@ -657,7 +657,7 @@ final class PlaybackEngine {
         }
     }
 
-    // MARK: - Now Playing und Fernbedienung
+    // MARK: - Now Playing and remote control
 
     private func configureRemoteCommands() {
         let center = MPRemoteCommandCenter.shared()
@@ -730,7 +730,7 @@ final class PlaybackEngine {
 
         let key = "\(audio.cueID.uuidString)|\(role.rawValue)|\(status == .armed ? "armed" : "live")"
         if !force, key == lastNowPlayingKey {
-            // Rolle und Status unverändert: Das System extrapoliert die Zeit selbst.
+            // Role and status unchanged: the system extrapolates the time itself.
             return
         }
         lastNowPlayingKey = key
@@ -746,7 +746,7 @@ final class PlaybackEngine {
             MPNowPlayingInfoPropertyIsLiveStream: false
         ]
         if lateContext != nil {
-            info[MPMediaItemPropertyAlbumTitle] = "\(audio.cueTitle) · Freie Wiedergabe"
+            info[MPMediaItemPropertyAlbumTitle] = "\(audio.cueTitle) · Free play"
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
@@ -756,7 +756,7 @@ final class PlaybackEngine {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 
-    // MARK: - Benachrichtigungen (Unterbrechung, Konfiguration, Medienreset)
+    // MARK: - Notifications (interruption, configuration, media reset)
 
     private func registerObservers() {
         interruptionObserver = NotificationCenter.default.addObserver(
@@ -803,7 +803,7 @@ final class PlaybackEngine {
             updateIdleTimer()
             message = PlaybackMessage(
                 kind: .warning,
-                text: "Die Wiedergabe wurde unterbrochen. Nach dem Ende der Unterbrechung wird sie aus der aktuellen Uhrzeit neu ausgerichtet."
+                text: "Playback was interrupted. After the interruption ends, it is realigned to the current time."
             )
             if var info = MPNowPlayingInfoCenter.default().nowPlayingInfo {
                 info[MPNowPlayingInfoPropertyPlaybackRate] = 0.0
@@ -816,11 +816,11 @@ final class PlaybackEngine {
             let shouldResume = options.contains(.shouldResume)
 
             if lateContext != nil {
-                abandonFreePlay(text: "Die Wiedergabe wurde unterbrochen. Du kannst sie unten neu starten.")
+                abandonFreePlay(text: "Playback was interrupted. You can restart it below.")
                 return
             }
             if shouldResume {
-                resyncFromWallClock(reason: "Nach der Unterbrechung neu ausgerichtet.")
+                resyncFromWallClock(reason: "Realigned after the interruption.")
             } else {
                 abandonAfterInterruption()
             }
@@ -834,18 +834,18 @@ final class PlaybackEngine {
         stopCurrentPlayback(clearMessage: false)
         status = .idle
         updateIdleTimer()
-        message = PlaybackMessage(kind: .warning, text: "Die Wiedergabe wurde unterbrochen. Schalte den Cue erneut scharf.")
+        message = PlaybackMessage(kind: .warning, text: "Playback was interrupted. Arm the cue again.")
     }
 
     private func handleConfigurationChange() {
         guard loaded != nil, status == .armed || status == .playing else { return }
-        resyncFromWallClock(reason: "Die Audio-Ausgabe wurde geändert. Die Wiedergabe wird neu ausgerichtet.")
+        resyncFromWallClock(reason: "Audio output changed. Playback is being realigned.")
     }
 
     private func handleMediaServicesReset() {
         guard loaded != nil else { return }
         if status == .armed || status == .playing || status == .interrupted {
-            resyncFromWallClock(reason: "Das Audio-System wurde neu gestartet. Die Wiedergabe wird neu ausgerichtet.")
+            resyncFromWallClock(reason: "The audio system restarted. Playback is being realigned.")
         }
     }
 }

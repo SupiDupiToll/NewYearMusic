@@ -136,11 +136,11 @@ export function CueSheet({
             value={selectedId}
             onChange={(event) => onSelectTrack(role, event.target.value)}
             disabled={isBusy}
-            aria-label={`${label}: Song wählen`}
+            aria-label={`${label}: choose song`}
             aria-invalid={!!error}
             aria-describedby={error ? `err-${errorKey}` : undefined}
           >
-            <option value="">{tracks.length > 0 ? 'Song wählen…' : 'Noch keine Songs geladen'}</option>
+            <option value="">{tracks.length > 0 ? 'Choose song…' : 'No songs loaded yet'}</option>
             {tracks.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.title}
@@ -155,7 +155,7 @@ export function CueSheet({
             disabled={isBusy}
           >
             <Icon name="upload" size={18} />
-            Datei wählen
+            Choose file
           </button>
         </div>
         <div className="track-slot-foot">
@@ -163,12 +163,12 @@ export function CueSheet({
             <span className="track-meta">
               <strong>{track.title}</strong>
               <span>{formatDuration(track.duration)}</span>
-              <span>{(track.size / 1048576).toFixed(1).replace('.', ',')} MB</span>
+              <span>{(track.size / 1048576).toFixed(1)} MB</span>
               {track.isDemo && <span className="mini-tag">Demo</span>}
             </span>
           ) : (
             <span className="track-meta is-empty">
-              {dragRole === role ? 'Datei hier loslassen' : 'Datei hierher ziehen oder „Datei wählen“ antippen.'}
+              {dragRole === role ? 'Drop file here' : 'Drag a file here or select “Choose file”.'}
             </span>
           )}
         </div>
@@ -186,8 +186,8 @@ export function CueSheet({
     if (!plan) {
       return (
         <div className="derived is-empty">
-          <span className="derived-label">Berechneter Start</span>
-          <p>Sobald Songs und Zeitpunkt feststehen, erscheint hier die Startzeit.</p>
+          <span className="derived-label">Calculated start</span>
+          <p>Once songs and a target time are set, the start time appears here.</p>
         </div>
       );
     }
@@ -196,17 +196,17 @@ export function CueSheet({
     const startClock = formatClock(plan.startAt, timeZone);
     if (plan.mode === 'single') {
       const timing = late
-        ? 'Der Zielpunkt liegt in der Vergangenheit.'
+        ? 'The target time is in the past.'
         : startPast
-          ? `Der Start lag vor ${formatDelta(now - plan.startAt)} – du kannst jetzt einsteigen.`
-          : `Startet in ${formatDelta(plan.startAt - now)}`;
+          ? `Start was ${formatDelta(now - plan.startAt)} ago – you can join now.`
+          : `Starts in ${formatDelta(plan.startAt - now)}`;
       return (
         <div className={`derived${late ? ' is-late' : ''}`}>
-          <span className="derived-label">Berechneter Start</span>
-          <strong className="derived-time">{startClock} Uhr</strong>
+          <span className="derived-label">Calculated start</span>
+          <strong className="derived-time">{startClock}</strong>
           <p>
-            Der Song beginnt {startPast ? 'an dieser Stelle' : 'dann'} und steht bei {formatPrecise(plan.markSeconds)} exakt
-            auf der Zielmarke. {timing}
+            The song starts {startPast ? 'at this point' : 'then'} and hits the target mark at {formatPrecise(plan.markSeconds)}{' '}
+            exactly. {timing}
           </p>
         </div>
       );
@@ -217,16 +217,16 @@ export function CueSheet({
     const intro = tracks.find((t) => t.id === introId)?.title ?? 'Intro';
     const outro = tracks.find((t) => t.id === outroId)?.title ?? 'Outro';
     const timing = late
-      ? 'Der Zielpunkt liegt in der Vergangenheit.'
+      ? 'The target time is in the past.'
       : startPast
-        ? `Das Intro läuft schon – du steigst mittendrin ein, das Outro startet trotzdem um ${formatClock(plan.targetAt, timeZone)} Uhr.`
-        : `Das Intro beginnt in ${formatDelta(plan.startAt - now)} und endet um ${formatClock(plan.targetAt, timeZone)} Uhr. Direkt danach startet das Outro.`;
+        ? `The intro is already running – you join mid-way, but the outro still starts at ${formatClock(plan.targetAt, timeZone)}.`
+        : `The intro starts in ${formatDelta(plan.startAt - now)} and ends at ${formatClock(plan.targetAt, timeZone)}. The outro starts immediately after.`;
     return (
       <div className={`derived${late ? ' is-late' : ''}`}>
-        <span className="derived-label">Berechneter Start</span>
-        <strong className="derived-time">{startClock} Uhr</strong>
+        <span className="derived-label">Calculated start</span>
+        <strong className="derived-time">{startClock}</strong>
         <p>
-          {intro} läuft {formatDuration(plan.introDuration)} bis zum Zielpunkt. Dann übernimmt {outro}. {timing}
+          {intro} runs {formatDuration(plan.introDuration)} until the target. Then {outro} takes over. {timing}
         </p>
       </div>
     );
@@ -241,23 +241,23 @@ export function CueSheet({
   const targetValid = Number.isFinite(draft.targetAt);
 
   return (
-    <section className="sheet-pane cue-sheet" aria-label="Cue bearbeiten">
+    <section className="sheet-pane cue-sheet" aria-label="Edit cue">
       <div className="sheet-head">
-        <h2>{draft.id ? 'Cue bearbeiten' : 'Cue entwerfen'}</h2>
+        <h2>{draft.id ? 'Edit cue' : 'New cue'}</h2>
         <span className={`save-state${draft.dirty || draft.id === null ? ' is-dirty' : ' is-saved'}`}>
-          {draft.id === null ? 'Neu' : draft.dirty ? 'Ungespeichert' : 'Gespeichert'}
+          {draft.id === null ? 'New' : draft.dirty ? 'Unsaved' : 'Saved'}
         </span>
       </div>
 
       <form id="cue-form" className="sheet-scroll" onSubmit={handleSubmit} noValidate>
         <label className="field">
-          <span className="field-label">Titel</span>
+          <span className="field-label">Title</span>
           <input
             className="text-input"
             type="text"
             value={draft.title}
             maxLength={80}
-            placeholder="z. B. Jahreswechsel"
+            placeholder="e.g. New Year's Eve"
             autoComplete="off"
             onChange={(event) => onEdit((d) => ({ ...d, title: event.target.value }))}
             disabled={isBusy}
@@ -268,7 +268,7 @@ export function CueSheet({
         </label>
 
         <fieldset className="field">
-          <legend className="field-label">Ablauf</legend>
+          <legend className="field-label">Timing</legend>
           <div className="segmented">
             <label className={`segment${draft.timing.mode === 'single' ? ' is-selected' : ''}`}>
               <input
@@ -284,7 +284,7 @@ export function CueSheet({
                 }
                 disabled={isBusy}
               />
-              <span>Ein Song</span>
+              <span>One song</span>
             </label>
             <label className={`segment${draft.timing.mode === 'pair' ? ' is-selected' : ''}`}>
               <input
@@ -305,23 +305,23 @@ export function CueSheet({
           </div>
           <p className="field-help">
             {draft.timing.mode === 'single'
-              ? 'Ein Song läuft so, dass seine Zielmarke genau zur gewählten Uhrzeit erklingt.'
-              : 'Das Intro endet genau zum Zielpunkt. Das Outro startet im selben Moment – die App rechnet den Intro-Einstieg aus.'}
+              ? 'One song plays so that its target mark sounds exactly at the chosen time.'
+              : 'The intro ends exactly at the target. The outro starts at the same moment – the app calculates when the intro must start.'}
           </p>
         </fieldset>
 
         <div className="field">
           <div className="songs-list">
             {draft.timing.mode === 'single'
-              ? renderSlot('single', 'Song', 'läuft bis zur Zielmarke', draft.timing.trackId, 'singleTrack')
+              ? renderSlot('single', 'Song', 'runs until the target mark', draft.timing.trackId, 'singleTrack')
               : (
                 <>
-                  {renderSlot('intro', 'Intro', 'endet genau zum Zielpunkt', draft.timing.introTrackId, 'introTrack')}
-                  {renderSlot('outro', 'Outro', 'startet im selben Moment', draft.timing.outroTrackId, 'outroTrack')}
+                  {renderSlot('intro', 'Intro', 'ends exactly at the target', draft.timing.introTrackId, 'introTrack')}
+                  {renderSlot('outro', 'Outro', 'starts at the same moment', draft.timing.outroTrackId, 'outroTrack')}
                 </>
               )}
           </div>
-          <p className="field-help import-note">MP3, M4A, WAV, OGG/Opus · höchstens 50 MB und 20 Minuten pro Datei.</p>
+          <p className="field-help import-note">MP3, M4A, WAV, OGG/Opus · up to 50 MB and 20 minutes per file.</p>
           <input
             ref={fileInputRef}
             className="file-input"
@@ -354,10 +354,10 @@ export function CueSheet({
               </>
             ) : (
               <>
-                <span className="field-label">Zielmarke im Song</span>
+                <span className="field-label">Target mark in the song</span>
                 <div className="wave-empty">
                   <Icon name="music" size={22} />
-                  <p>Wähle zuerst einen Song. Danach setzt du die Zielmarke direkt in der Wellenform.</p>
+                  <p>Choose a song first. Then set the target mark directly on the waveform.</p>
                 </div>
               </>
             )}
@@ -365,10 +365,10 @@ export function CueSheet({
         )}
 
         <fieldset className="field">
-          <legend className="field-label">Zeitpunkt</legend>
+          <legend className="field-label">Target time</legend>
           <div className="target-grid">
             <label className="field field-compact">
-              <span className="sub-label">Datum</span>
+              <span className="sub-label">Date</span>
               <input
                 className="text-input"
                 type="date"
@@ -379,7 +379,7 @@ export function CueSheet({
               />
             </label>
             <label className="field field-compact">
-              <span className="sub-label">Uhrzeit</span>
+              <span className="sub-label">Time</span>
               <input
                 className="text-input"
                 type="time"
@@ -391,7 +391,7 @@ export function CueSheet({
               />
             </label>
           </div>
-          <div className="quick-row" role="group" aria-label="Schnellwahl für den Zeitpunkt">
+          <div className="quick-row" role="group" aria-label="Quick target time options">
             {QUICK_ORDER.map((kind) => (
               <button
                 key={kind}
@@ -408,11 +408,11 @@ export function CueSheet({
             <Icon name="preset" size={18} />
             {targetValid ? (
               <span>
-                {formatTargetDate(draft.targetAt, timeZone)} · {formatClock(draft.targetAt, timeZone)} Uhr
+                {formatTargetDate(draft.targetAt, timeZone)} · {formatClock(draft.targetAt, timeZone)}
                 <span className="tz-inline">{shortTimeZoneName(timeZone)}</span>
               </span>
             ) : (
-              <span>Kein gültiger Zeitpunkt gewählt.</span>
+              <span>No valid target time chosen.</span>
             )}
           </p>
           {showError('targetAt')}
@@ -421,17 +421,17 @@ export function CueSheet({
         {derived}
 
         {draft.updatedAt && draft.id && !draft.dirty && (
-          <p className="saved-note">Zuletzt gespeichert: {formatLibraryDate(draft.updatedAt, timeZone)} Uhr</p>
+          <p className="saved-note">Last saved: {formatLibraryDate(draft.updatedAt, timeZone)}</p>
         )}
       </form>
 
       <div className="sheet-actions">
         <button type="submit" form="cue-form" className="btn btn-primary btn-save" disabled={saveDisabled}>
-          {busy === 'save' ? 'Wird gespeichert…' : draft.id !== null && !draft.dirty ? 'Gespeichert' : 'Cue speichern'}
+          {busy === 'save' ? 'Saving…' : draft.id !== null && !draft.dirty ? 'Saved' : 'Save cue'}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onNewCue} disabled={isBusy}>
           <Icon name="plus" size={18} />
-          Neuer Cue
+          New cue
         </button>
       </div>
     </section>

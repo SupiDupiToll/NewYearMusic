@@ -35,14 +35,14 @@ export function WaveformPicker({ peaks, duration, value, disabled = false, onCha
       <div className="wave-head">
         <div>
           <span className="field-label" id="mark-label">
-            Zielmarke im Song
+            Target mark in the song
           </span>
           <div className="wave-time" aria-live="polite">
             {formatPrecise(clamped)}
           </div>
         </div>
         <div className="wave-sub">
-          Songlänge <strong>{formatDuration(duration)}</strong>
+          Song length <strong>{formatDuration(duration)}</strong>
         </div>
       </div>
 
@@ -78,30 +78,30 @@ export function WaveformPicker({ peaks, duration, value, disabled = false, onCha
           step={0.05}
           value={clamped}
           disabled={disabled}
-          aria-label="Zielmarke im Song"
-          aria-valuetext={`${formatPrecise(clamped)} von ${formatDuration(duration)}`}
+          aria-label="Target mark in the song"
+          aria-valuetext={`${formatPrecise(clamped)} of ${formatDuration(duration)}`}
           onChange={(event) => setValue(Number(event.target.value))}
         />
       </div>
 
-      <div className="wave-fine" role="group" aria-label="Zielmarke feinjustieren">
-        <button type="button" className="fine-btn" onClick={() => setValue(clamped - 1)} disabled={disabled || clamped <= 0} aria-label="Eine Sekunde zurück">
+      <div className="wave-fine" role="group" aria-label="Adjust target mark">
+        <button type="button" className="fine-btn" onClick={() => setValue(clamped - 1)} disabled={disabled || clamped <= 0} aria-label="Back one second">
           −1 s
         </button>
-        <button type="button" className="fine-btn" onClick={() => setValue(clamped - 0.1)} disabled={disabled || clamped <= 0} aria-label="Zehntelsekunde zurück">
-          −0,1 s
+        <button type="button" className="fine-btn" onClick={() => setValue(clamped - 0.1)} disabled={disabled || clamped <= 0} aria-label="Back one tenth of a second">
+          −0.1 s
         </button>
         <span className="wave-fine-value" aria-hidden="true">
           {formatPrecise(clamped)}
         </span>
-        <button type="button" className="fine-btn" onClick={() => setValue(clamped + 0.1)} disabled={disabled || clamped >= maxMark} aria-label="Zehntelsekunde vor">
-          +0,1 s
+        <button type="button" className="fine-btn" onClick={() => setValue(clamped + 0.1)} disabled={disabled || clamped >= maxMark} aria-label="Forward one tenth of a second">
+          +0.1 s
         </button>
-        <button type="button" className="fine-btn" onClick={() => setValue(clamped + 1)} disabled={disabled || clamped >= maxMark} aria-label="Eine Sekunde vor">
+        <button type="button" className="fine-btn" onClick={() => setValue(clamped + 1)} disabled={disabled || clamped >= maxMark} aria-label="Forward one second">
           +1 s
         </button>
       </div>
-      <p className="field-help">Ziehe die Marke auf die Stelle, die genau zur Zielzeit erklingen soll – zum Beispiel den Drop.</p>
+      <p className="field-help">Drag the mark to the spot that should sound exactly at the target time – for example, the drop.</p>
     </div>
   );
 }

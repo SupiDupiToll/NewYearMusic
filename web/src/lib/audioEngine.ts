@@ -17,7 +17,7 @@ export type EngineStatus = 'idle' | 'armed' | 'playing' | 'interrupted' | 'late'
 export interface LatePlayInfo {
   choice: LateChoice;
   role: AudioRole;
-  /** Hörbarer Start (Epoch ms). */
+  /** Audible start (epoch ms). */
   startEpochMs: number;
   offsetSeconds: number;
   trackDuration: number;
@@ -63,12 +63,11 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Web-Audio-Engine für NYM (NewYearMusic).
+ * Web Audio engine for NYM (NewYearMusic).
  *
- * Quellen werden auf der AudioContext-Uhr geplant, nicht per Timer. Die
- * sichtbare Phase leitet die Oberfläche aus Wanduhr + idealer Timeline ab;
- * die Engine hält nur den Wiedergabestatus und richtet nach Suspendierung
- * oder Unterbrechung neu aus.
+ * Sources are scheduled on the AudioContext clock, not by a timer. The UI
+ * derives the visible phase from the wall clock + ideal timeline; the engine
+ * only holds the playback status and realigns after suspension or interruption.
  */
 export class PlaybackEngine {
   private ctx: ExtendedAudioContext | null = null;
@@ -116,14 +115,14 @@ export class PlaybackEngine {
     return this.snapshot.status === 'armed' || this.snapshot.status === 'playing';
   }
 
-  // MARK: - AudioContext und Dekodieren
+  // MARK: - AudioContext and decoding
 
   private getOrCreateContext(): ExtendedAudioContext {
     if (this.ctx) return this.ctx;
     const w = window as typeof window & { webkitAudioContext?: typeof AudioContext };
     const Ctor = window.AudioContext ?? w.webkitAudioContext;
     if (!Ctor) {
-      throw new Error('Dein Browser unterstützt keine Web-Audio-Wiedergabe. Nutze einen aktuellen Browser.');
+      throw new Error('Your browser does not support Web Audio playback. Use a current browser.');
     }
     const ctx = new Ctor({ latencyHint: 'interactive' }) as ExtendedAudioContext;
     const master = ctx.createGain();
@@ -135,30 +134,30 @@ export class PlaybackEngine {
     return ctx;
   }
 
-  /** Muss aus einer Nutzeraktion heraus aufgerufen werden. */
+  /** Must be called from a user action. */
   private async ensureRunningContext(): Promise<ExtendedAudioContext> {
     const ctx = this.getOrCreateContext();
     if (ctx.state !== 'running') {
       await ctx.resume();
     }
     if (ctx.state !== 'running') {
-      throw new Error('Der Browser hat die Audioausgabe blockiert. Tippe erneut auf „Scharf schalten“.');
+      throw new Error('The browser blocked audio output. Select “Arm” again.');
     }
     return ctx;
   }
 
-  /** Dekodiert eine Datei (z. B. beim Import) und liefert Dauer, Kanäle, Peaks. */
+  /** Decodes a file (e.g. on import) and returns duration, channels, peaks. */
   async decodeForImport(blob: Blob): Promise<AudioBuffer> {
     const ctx = this.getOrCreateContext();
     const arrayBuffer = await blob.arrayBuffer();
     try {
       return await ctx.decodeAudioData(arrayBuffer);
     } catch {
-      throw new Error('Die Audiodatei konnte nicht gelesen werden. Unterstützt werden MP3, M4A/AAC, WAV und OGG/Opus.');
+      throw new Error('The audio file could not be read. Supported formats: MP3, M4A/AAC, WAV, and OGG/Opus.');
     }
   }
 
-  /** Legt einen bereits dekodierten Puffer in den Cache (nach dem Import). */
+  /** Places an already decoded buffer in the cache (after import). */
   primeBuffer(trackId: string, buffer: AudioBuffer): void {
     this.bufferCache.set(trackId, Promise.resolve(buffer));
   }
@@ -173,7 +172,7 @@ export class PlaybackEngine {
         try {
           return await ctx.decodeAudioData(arrayBuffer);
         } catch {
-          throw new Error('Die Audiodatei konnte nicht gelesen werden. Unterstütze Formate: MP3, M4A/AAC, WAV, OGG/Opus.');
+          throw new Error('The audio file could not be read. Supported formats: MP3, M4A/AAC, WAV, OGG/Opus.');
         }
       })
       .catch((error: unknown) => {
@@ -197,9 +196,9 @@ export class PlaybackEngine {
     return clamp(base + output, 0, 0.5);
   }
 
-  // MARK: - Scharfschalten und späte Wiedergabe
+  // MARK: - Arming and late playback
 
-  /** Plant und startet einen Cue. Bei verpasstem Zielpunkt wird nicht automatisch gestartet. */
+  /** Schedules and starts a cue. If the target time has passed, playback does not start automatically. */
   async arm(plan: CuePlan, tracks: ArmTrack[]): Promise<void> {
     this.stopInternal({ nextStatus: 'idle', message: null, keepPlanKey: true });
     const key = planKey(plan);
@@ -233,7 +232,7 @@ export class PlaybackEngine {
     }
   }
 
-  /** Manueller Einstieg nach dem Zielpunkt (oder Wiederholung). */
+  /** Manual start after the target time (or replay). */
   async startLate(choice: LateChoice, plan: CuePlan, tracks: ArmTrack[]): Promise<void> {
     this.stopInternal({ nextStatus: 'idle', message: null, keepPlanKey: true });
     const key = planKey(plan);
@@ -249,7 +248,7 @@ export class PlaybackEngine {
           planKey: key,
           latencySeconds: latency,
           latePlay: null,
-          message: 'Dieser Einstieg ist nicht mehr möglich. Der Cue ist beendet.',
+          message: 'This start option is no longer available. The cue has ended.',
         });
         return;
       }
@@ -257,7 +256,7 @@ export class PlaybackEngine {
       const role: AudioRole =
         choice === 'outroFromStart' || choice === 'outroAligned' ? 'outro' : 'single';
       const buffer = buffers[role];
-      if (!buffer) throw new Error('Der Song für diesen Einstieg fehlt.');
+      if (!buffer) throw new Error('The song for this start option is missing.');
 
       const hearAt = now + (LEAD + latency) * 1000;
       const source: SourcePlan = { role, startEpochMs: hearAt, offsetSeconds: offset };
@@ -284,7 +283,7 @@ export class PlaybackEngine {
     }
   }
 
-  /** Stoppt Wiedergabe oder Warten. */
+  /** Stops playback or waiting. */
   stop(): void {
     this.stopInternal({ nextStatus: 'idle', message: null, keepPlanKey: false });
   }
@@ -320,10 +319,10 @@ export class PlaybackEngine {
 
       let when: number;
       if (nowForWait !== undefined && latencyForWait !== undefined) {
-        // Geplante Quelle: hörbar bei `startEpochMs` → Renderzeit = ctxNow + Δt − Latenz.
+        // Scheduled source: audible at `startEpochMs` → render time = ctxNow + Δt − latency.
         when = ctx.currentTime + (plan.startEpochMs - nowForWait) / 1000 - latencyForWait;
       } else {
-        // Einstieg/Wiederholung: StartEpoch ist bereits die hörbare Zeit inkl. Vorlauf+Latenz.
+        // Join/replay: startEpoch is already the audible time including lead + latency.
         when = ctx.currentTime + (plan.startEpochMs - Date.now()) / 1000 - this.readLatency(ctx);
       }
       when = Math.max(when, ctx.currentTime + 0.004);
@@ -334,7 +333,7 @@ export class PlaybackEngine {
       const isPairIntro = plan.role === 'intro';
       const isPairOutro = plan.role === 'outro';
 
-      // Klickfreie Kanten: 12 ms Fade am Paar-Übergang, 8 ms beim Einstieg.
+      // Click-free edges: 12 ms fade at the pair transition, 8 ms on join.
       if (isPairIntro) {
         const fade = Math.min(0.012, remaining / 4);
         gain.gain.setValueAtTime(1, when);
@@ -365,7 +364,7 @@ export class PlaybackEngine {
     void this.acquireWakeLock();
   }
 
-  // MARK: - Status, Ticker und Übergänge
+  // MARK: - Status, ticker, and transitions
 
   private startTicker(): void {
     if (this.tickTimer !== null) return;
@@ -385,7 +384,7 @@ export class PlaybackEngine {
     if (this.ctx && this.ctx.state === 'running' && this.anchor) {
       const drift = Math.abs(this.ctx.currentTime - this.anchor.ctxTime - (performance.now() - this.anchor.perfTime) / 1000);
       if (drift > 0.35) {
-        this.resyncFromWallClock('Die Wiedergabe wurde angehalten. Sie wird aus der aktuellen Uhrzeit neu ausgerichtet.');
+        this.resyncFromWallClock('Playback was paused. It is being realigned to the current time.');
         return;
       }
     }
@@ -438,13 +437,13 @@ export class PlaybackEngine {
         entry.source.onended = null;
         entry.source.stop();
       } catch {
-        // Quelle war noch nicht gestartet oder ist schon beendet.
+        // Source had not started yet or has already ended.
       }
       try {
         entry.source.disconnect();
         entry.gain.disconnect();
       } catch {
-        // Verbindungen können bereits getrennt sein.
+        // Connections may already be disconnected.
       }
     }
     this.sources = [];
@@ -454,12 +453,12 @@ export class PlaybackEngine {
     const messageText =
       error instanceof Error && error.message
         ? error.message
-        : 'Die Wiedergabe konnte nicht vorbereitet werden. Versuche es erneut.';
+        : 'Playback could not be prepared. Try again.';
     this.stopInternal({ nextStatus: 'idle', message: null, keepPlanKey: false });
     this.emit({ status: 'error', message: messageText, planKey: key });
   }
 
-  // MARK: - Hintergrund, Suspendierung, Resync
+  // MARK: - Background, suspension, resync
 
   private onVisibilityChange = (): void => {
     if (!document.hidden) this.checkAfterBackground();
@@ -474,11 +473,11 @@ export class PlaybackEngine {
     if (!ctx) return;
     if (ctx.state === 'running') {
       if (this.snapshot.status === 'interrupted' && this.currentPlan) {
-        this.resyncFromWallClock('Die Wiedergabe wird aus der aktuellen Uhrzeit neu ausgerichtet.');
+        this.resyncFromWallClock('Playback is being realigned to the current time.');
       }
       return;
     }
-    // Der Browser hat den AudioContext angehalten (z. B. mobiles Safari im Hintergrund).
+    // The browser paused the AudioContext (e.g. mobile Safari in the background).
     if (this.isActive()) {
       this.stopTicker();
       this.stopSources();
@@ -486,7 +485,7 @@ export class PlaybackEngine {
       this.releaseWakeLock();
       this.emit({
         status: 'interrupted',
-        message: 'Der Browser hat die Audioausgabe angehalten. Sie wird neu ausgerichtet, sobald der Ton wieder laufen darf.',
+        message: 'The browser paused audio output. It will be realigned as soon as audio can play again.',
         wakeLockActive: false,
       });
     }
@@ -499,18 +498,18 @@ export class PlaybackEngine {
 
     if (status === 'interrupted' && this.currentPlan) {
       if (ctx.state === 'running') {
-        this.resyncFromWallClock('Die Wiedergabe wurde aus der aktuellen Uhrzeit neu ausgerichtet.');
+        this.resyncFromWallClock('Playback was realigned to the current time.');
       } else {
-        // Erneuter Versuch, den Kontext zu starten (z. B. nach Rückkehr in den Tab).
+        // Retry starting the context (e.g. after returning to the tab).
         void ctx
           .resume()
           .then(() => {
             if (this.ctx?.state === 'running' && this.snapshot.status === 'interrupted' && this.currentPlan) {
-              this.resyncFromWallClock('Die Wiedergabe wurde aus der aktuellen Uhrzeit neu ausgerichtet.');
+              this.resyncFromWallClock('Playback was realigned to the current time.');
             }
           })
           .catch(() => {
-            // Bleibt unterbrochen; der Nutzer kann den Cue erneut scharf schalten.
+            // Stays interrupted; the user can arm the cue again.
           });
       }
       return;
@@ -525,25 +524,25 @@ export class PlaybackEngine {
       this.releaseWakeLock();
       this.emit({
         status: 'interrupted',
-        message: 'Der Browser hat die Audioausgabe angehalten. Sie wird neu ausgerichtet, sobald der Ton wieder laufen darf.',
+        message: 'The browser paused audio output. It will be realigned as soon as audio can play again.',
         wakeLockActive: false,
       });
       return;
     }
 
-    // Audio-Uhr gegen monotone Uhr prüfen: Eine Lücke bedeutet Suspendierung.
+    // Compare the audio clock with the monotonic clock: a gap means suspension.
     if (this.anchor) {
       const ctxDelta = ctx.currentTime - this.anchor.ctxTime;
       const wallDelta = (performance.now() - this.anchor.perfTime) / 1000;
       if (Math.abs(ctxDelta - wallDelta) > 0.35) {
-        this.resyncFromWallClock('Die Wiedergabe wurde angehalten. Sie wird aus der aktuellen Uhrzeit neu ausgerichtet.');
+        this.resyncFromWallClock('Playback was paused. It is being realigned to the current time.');
         return;
       }
     }
     this.syncStatus(Date.now());
   }
 
-  /** Plant aus der aktuellen Wanduhr neu. Ehrlich: Ist T vorbei, wird nicht weitergespielt. */
+  /** Reschedules from the current wall clock. Honest: once T has passed, playback does not continue. */
   private resyncFromWallClock(notice: string): void {
     const ctx = this.ctx;
     const plan = this.currentPlan;
@@ -565,14 +564,14 @@ export class PlaybackEngine {
         latencySeconds: latency,
         latePlay: null,
         wakeLockActive: false,
-        message: `${notice} Der Zielpunkt ist vorbei. Wähle unten, wie du weitermachen willst.`,
+        message: `${notice} The target time has passed. Choose below how to continue.`,
       });
       return;
     }
 
     if (entry.kind === 'finished') {
       this.finish();
-      this.emit({ message: `${notice} Der Cue ist beendet.` });
+      this.emit({ message: `${notice} The cue has ended.` });
       return;
     }
 
@@ -613,7 +612,7 @@ export class PlaybackEngine {
       });
       this.emit({ wakeLockActive: true });
     } catch {
-      // Wake Lock ist optional (z. B. verweigert oder nicht verfügbar).
+      // Wake Lock is optional (e.g. denied or unavailable).
       this.emit({ wakeLockActive: false });
     }
   }
@@ -627,7 +626,7 @@ export class PlaybackEngine {
   }
 }
 
-/** Baut Pläne für die App aus Trackdauern – kleine Hilfe für Tests und Komponenten. */
+/** Builds plans for the app from track durations – a small helper for tests and components. */
 export function durationMapFromTracks(tracks: { id: string; duration: number }[]): Record<string, number> {
   const map: Record<string, number> = {};
   for (const track of tracks) map[track.id] = track.duration;

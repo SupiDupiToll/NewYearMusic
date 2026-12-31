@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Statische Pruefung des Xcode-Projekts (kein Ersatz fuer xcodebuild).
+"""Static validation of the Xcode project (not a replacement for xcodebuild).
 
-Prueft: referenzierte Dateien existieren, jede Build-Datei zeigt auf eine
-FileReference, alle Gruppen/Konfigurationslisten/Targets sind verdrahtet,
-Scheme-IDs stimmen, Info.plist und Asset-JSON sind gueltig, Klammern in
-Swift-Dateien sind ausbalanciert (grob, ohne Strings zu entfernen).
+Checks: referenced files exist, every build file points to a FileReference,
+all groups/configuration lists/targets are wired, scheme IDs match, Info.plist
+and asset JSON are valid, and brackets in Swift files are balanced (roughly,
+without removing strings).
 """
 from __future__ import annotations
 
@@ -33,18 +33,18 @@ def check(condition: bool, message: str) -> None:
 def main() -> int:
     text = PBX.read_text(encoding="utf-8")
 
-    # 1. Alle definierten Objekt-IDs und ihre Typen.
+    # 1. All defined object IDs and their types.
     definitions = re.findall(r"^\t\t([0-9A-F]{24}) /\* (.*?) \*/ = \{\n\t\t\tisa = (\w+);", text, flags=re.M)
     defined_ids = set(re.findall(r"^\t\t([0-9A-F]{24}) (?:/\*.*?\*/ )?= \{", text, flags=re.M))
-    check(len(defined_ids) == len(set(defined_ids)), "Doppelte Objekt-IDs")
-    check(len(defined_ids) > 40, "Zu wenige Objekte in project.pbxproj")
+    check(len(defined_ids) == len(set(defined_ids)), "Duplicate object IDs")
+    check(len(defined_ids) > 40, "Too few objects in project.pbxproj")
 
-    # Jede 24-Hex-Referenz im gesamten Text muss definiert sein (Kommentare zaehlen nicht als Definition).
+    # Every 24-hex reference in the whole text must be defined (comments do not count as definitions).
     referenced = set(re.findall(r"\b[0-9A-F]{24}\b", text))
     missing_refs = sorted(referenced - defined_ids)
-    check(not missing_refs, f"Referenzen ohne Definition: {missing_refs}")
+    check(not missing_refs, f"References without definition: {missing_refs}")
 
-    # 2. Build-Dateien -> FileReferences
+    # 2. Build files -> FileReferences
     file_ref_defs = re.findall(
         r"^\t\t([0-9A-F]{24}) /\* (.*?) \*/ = \{isa = PBXFileReference;.*?path = (\"(?:[^\"\\]|\\.)*\"|[^;]+);",
         text,
@@ -56,40 +56,40 @@ def main() -> int:
         text,
         flags=re.M,
     )
-    check(bool(build_files), "Keine PBXBuildFile-Eintraege")
+    check(bool(build_files), "No PBXBuildFile entries")
     for bid, name, phase, ref in build_files:
-        check(ref in file_ref_paths, f"Build-Datei {name} verweist auf unbekannte FileReference {ref}")
+        check(ref in file_ref_paths, f"Build file {name} refers to unknown FileReference {ref}")
 
-    # 3. Dateipfade gegen Dateisystem pruefen (Gruppenpfade beachten).
+    # 3. Check file paths against the file system (respect group paths).
     app_group_match = re.search(r"([0-9A-F]{24}) /\* NewYearMusic \*/ = \{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = \((.*?)\);\n\t\t\tpath = NewYearMusic;", text, flags=re.S)
     tests_group_match = re.search(r"([0-9A-F]{24}) /\* NewYearMusicTests \*/ = \{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = \((.*?)\);\n\t\t\tpath = NewYearMusicTests;", text, flags=re.S)
-    check(app_group_match is not None, "App-Gruppe nicht gefunden")
-    check(tests_group_match is not None, "Test-Gruppe nicht gefunden")
+    check(app_group_match is not None, "App group not found")
+    check(tests_group_match is not None, "Test group not found")
 
     checked_files = set()
     if app_group_match:
         for fid in re.findall(r"([0-9A-F]{24})", app_group_match.group(2)):
             if fid in file_ref_paths:
                 path = ROOT / "NewYearMusic" / file_ref_paths[fid]
-                check(path.exists(), f"App-Datei fehlt: {path.relative_to(ROOT)}")
+                check(path.exists(), f"App file missing: {path.relative_to(ROOT)}")
                 checked_files.add(str(path.relative_to(ROOT)))
             else:
-                errors.append(f"App-Gruppe enthaelt unbekannte ID {fid}")
+                errors.append(f"App group contains unknown ID {fid}")
     if tests_group_match:
         for fid in re.findall(r"([0-9A-F]{24})", tests_group_match.group(2)):
             if fid in file_ref_paths:
                 path = ROOT / "NewYearMusicTests" / file_ref_paths[fid]
-                check(path.exists(), f"Test-Datei fehlt: {path.relative_to(ROOT)}")
+                check(path.exists(), f"Test file missing: {path.relative_to(ROOT)}")
                 checked_files.add(str(path.relative_to(ROOT)))
             else:
-                errors.append(f"Test-Gruppe enthaelt unbekannte ID {fid}")
+                errors.append(f"Test group contains unknown ID {fid}")
 
-    # 4. Jede Swift-Datei unter NewYearMusic/ und NewYearMusicTests/ muss im Projekt sein.
+    # 4. Every Swift file under NewYearMusic/ and NewYearMusicTests/ must be in the project.
     disk_swift = {str(p.relative_to(ROOT)) for p in ROOT.rglob("*.swift") if "NewYearMusic" in p.parts and ".xcodeproj" not in p.parts}
     missing_in_proj = sorted(disk_swift - checked_files)
-    check(not missing_in_proj, f"Swift-Dateien nicht im Projekt referenziert: {missing_in_proj}")
+    check(not missing_in_proj, f"Swift files not referenced in project: {missing_in_proj}")
 
-    # 5. Build-Phasen: App-Sources muss alle App-Swift-Dateien enthalten, Test-Sources die Testdatei.
+    # 5. Build phases: App Sources must contain all app Swift files, test Sources the test file.
     def ids_between(start_marker: str, end_marker: str) -> set[str]:
         s = text.index(start_marker)
         e = text.index(end_marker, s)
@@ -98,7 +98,7 @@ def main() -> int:
     app_sources_phase = ids_between("/* Begin PBXSourcesBuildPhase section */", "/* End PBXSourcesBuildPhase section */")
     app_build_refs = {ref for bid, name, phase, ref in build_files if phase == "Sources"}
     app_source_paths = {p for p in checked_files if p.startswith("NewYearMusic/") and p.endswith(".swift")}
-    check(len(app_build_refs) == len(app_source_paths) + 1, f"Sources-Build-Dateien unerwartet: {len(app_build_refs)} vs. {len(app_source_paths) + 1}")
+    check(len(app_build_refs) == len(app_source_paths) + 1, f"Unexpected Sources build files: {len(app_build_refs)} vs. {len(app_source_paths) + 1}")
 
     resource_refs = {ref for bid, name, phase, ref in build_files if phase == "Resources"}
     resource_paths = {ROOT / "NewYearMusic" / file_ref_paths[r] for r in resource_refs if r in file_ref_paths}
@@ -107,9 +107,10 @@ def main() -> int:
         ROOT / "NewYearMusic" / "Resources" / "Demo" / "night-signal.mp3",
         ROOT / "NewYearMusic" / "Resources" / "Demo" / "first-light.mp3",
     }
-    check(resource_paths == expected_resources, f"Ressourcen weichen ab: {sorted(str(p.relative_to(ROOT)) for p in resource_paths)}")
+    check(resource_paths == expected_resources, f"Resources differ: {sorted(str(p.relative_to(ROOT)) for p in resource_paths)}")
 
-    # 6. Pflicht-Build-Settings
+    # 6. Required build settings
+    check("developmentRegion = en;" in text, "developmentRegion is not en")
     for needle in [
         "PRODUCT_BUNDLE_IDENTIFIER = de.newyearmusic.app;",
         "IPHONEOS_DEPLOYMENT_TARGET = 17.0;",
@@ -122,62 +123,63 @@ def main() -> int:
         "productType = \"com.apple.product-type.application\";",
         "productType = \"com.apple.product-type.bundle.unit-test\";",
     ]:
-        # Settings koennen gequotet sein; tolerate beide Schreibweisen.
-        check(needle in text or needle.replace(" = ", " = ").replace(";", ";") in text, f"Setting fehlt: {needle}")
+        # Settings may be quoted; tolerate both spellings.
+        check(needle in text or needle.replace(" = ", " = ").replace(";", ";") in text, f"Setting missing: {needle}")
 
-    # 7. Klammerbilanz im pbxproj
-    check(text.count("{") == text.count("}"), "Unbalancierte geschweifte Klammern in project.pbxproj")
-    check(text.count("(") == text.count(")"), "Unbalancierte runde Klammern in project.pbxproj")
-    check(text.startswith("// !$*UTF8*$!"), "pbxproj-Header fehlt")
+    # 7. Bracket balance in pbxproj
+    check(text.count("{") == text.count("}"), "Unbalanced curly braces in project.pbxproj")
+    check(text.count("(") == text.count(")"), "Unbalanced parentheses in project.pbxproj")
+    check(text.startswith("// !$*UTF8*$!"), "pbxproj header missing")
 
     # 8. Scheme
     scheme_text = SCHEME.read_text(encoding="utf-8")
     tree = ET.fromstring(scheme_text)
     app_id_match = re.search(r"/\* Begin PBXNativeTarget section \*/.*?([0-9A-F]{24}) /\* NewYearMusic \*/ = \{\n\t\t\tisa = PBXNativeTarget;", text, flags=re.S)
     test_id_match = re.search(r"([0-9A-F]{24}) /\* NewYearMusicTests \*/ = \{\n\t\t\tisa = PBXNativeTarget;", text)
-    check(app_id_match is not None, "App-Target nicht gefunden")
-    check(test_id_match is not None, "Test-Target nicht gefunden")
+    check(app_id_match is not None, "App target not found")
+    check(test_id_match is not None, "Test target not found")
     if app_id_match and test_id_match:
         app_id, test_id = app_id_match.group(1), test_id_match.group(1)
-        check(app_id in scheme_text, "App-Target-ID fehlt im Scheme")
-        check(test_id in scheme_text, "Test-Target-ID fehlt im Scheme")
-        check(tree.find(".//TestAction/Testables/TestableReference") is not None, "Testable fehlt im Scheme")
+        check(app_id in scheme_text, "App target ID missing in scheme")
+        check(test_id in scheme_text, "Test target ID missing in scheme")
+        check(tree.find(".//TestAction/Testables/TestableReference") is not None, "Testable missing in scheme")
         for ref in tree.findall(".//BuildableReference"):
-            check(ref.attrib.get("ReferencedContainer") == "container:NewYearMusic.xcodeproj", "Falscher Container im Scheme")
+            check(ref.attrib.get("ReferencedContainer") == "container:NewYearMusic.xcodeproj", "Wrong container in scheme")
         scheme_has_app_build = any(
             e.attrib.get("BlueprintIdentifier") == app_id and e.attrib.get("buildForRunning") == "YES"
             for e in tree.findall(".//BuildActionEntry/BuildableReference/..")
             if e.find("BuildableReference") is not None and e.find("BuildableReference").attrib.get("BlueprintIdentifier") == app_id
         )
-        # Einfacher: mindestens ein BuildActionEntry mit App-ID.
-        check(app_id in ET.tostring(tree.find(".//BuildAction"), encoding="unicode"), "App fehlt in BuildAction")
+        # Simpler: at least one BuildActionEntry with the app ID.
+        check(app_id in ET.tostring(tree.find(".//BuildAction"), encoding="unicode"), "App missing in BuildAction")
         _ = scheme_has_app_build
 
     # 9. Info.plist
     with PLIST.open("rb") as handle:
         plist = plistlib.load(handle)
-    check(plist.get("UIBackgroundModes") == ["audio"], "UIBackgroundModes audio fehlt")
-    check(plist.get("CFBundleDisplayName") == "NYM", "CFBundleDisplayName falsch")
-    check(plist.get("ITSAppUsesNonExemptEncryption") is False, "ITSAppUsesNonExemptEncryption muss false sein")
-    check("UILaunchScreen" in plist, "UILaunchScreen fehlt")
-    check("UISupportedInterfaceOrientations" in plist, "Orientierungen fehlen")
+    check(plist.get("CFBundleDevelopmentRegion") == "en", "CFBundleDevelopmentRegion is not en")
+    check(plist.get("UIBackgroundModes") == ["audio"], "UIBackgroundModes audio missing")
+    check(plist.get("CFBundleDisplayName") == "NYM", "CFBundleDisplayName wrong")
+    check(plist.get("ITSAppUsesNonExemptEncryption") is False, "ITSAppUsesNonExemptEncryption must be false")
+    check("UILaunchScreen" in plist, "UILaunchScreen missing")
+    check("UISupportedInterfaceOrientations" in plist, "Supported orientations missing")
 
-    # 10. Asset-Kataloge
+    # 10. Asset catalogs
     for path in ROOT.glob("NewYearMusic/Assets.xcassets/**/Contents.json"):
         try:
             json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"Ungueltiges JSON: {path.relative_to(ROOT)}: {exc}")
+            errors.append(f"Invalid JSON: {path.relative_to(ROOT)}: {exc}")
     icon = ROOT / "NewYearMusic/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
-    check(icon.exists() and icon.stat().st_size > 1000, "AppIcon-1024.png fehlt")
+    check(icon.exists() and icon.stat().st_size > 1000, "AppIcon-1024.png missing")
     if icon.exists():
         header = icon.read_bytes()[:24]
-        check(header[:8] == b"\x89PNG\r\n\x1a\n", "AppIcon ist kein PNG")
+        check(header[:8] == b"\x89PNG\r\n\x1a\n", "AppIcon is not a PNG")
         w = int.from_bytes(header[16:20], "big")
         h = int.from_bytes(header[20:24], "big")
-        check((w, h) == (1024, 1024), f"AppIcon-Groesse falsch: {w}x{h}")
+        check((w, h) == (1024, 1024), f"Wrong AppIcon size: {w}x{h}")
 
-    # 11. Grobe Klammerbilanz der Swift-Dateien (String-/Kommentar-Inhalte werden ignoriert).
+    # 11. Rough bracket balance of Swift files (string/comment contents are ignored).
     def strip_swift(src: str) -> str:
         out = []
         i = 0
@@ -231,26 +233,26 @@ def main() -> int:
     for path in sorted(disk_swift):
         raw = (ROOT / path).read_text(encoding="utf-8")
         stripped = strip_swift(raw)
-        for op, cl, label in [("{", "}", "geschweifte"), ("(", ")", "runde"), ("[", "]", "eckige")]:
+        for op, cl, label in [("{", "}", "curly"), ("(", ")", "round"), ("[", "]", "square")]:
             if stripped.count(op) != stripped.count(cl):
-                errors.append(f"Unbalancierte {label} Klammern in {path}: {stripped.count(op)} vs. {stripped.count(cl)}")
+                errors.append(f"Unbalanced {label} brackets in {path}: {stripped.count(op)} vs. {stripped.count(cl)}")
         if "#if" in raw:
             warnings.append(f"Conditional compilation in {path}")
 
-    # 12. Demo-Dateien
+    # 12. Demo files
     for name in ("night-signal.mp3", "first-light.mp3"):
         p = ROOT / "NewYearMusic" / "Resources" / "Demo" / name
-        check(p.exists() and p.stat().st_size > 100_000, f"Demo-Audio fehlt oder zu klein: {name}")
+        check(p.exists() and p.stat().st_size > 100_000, f"Demo audio missing or too small: {name}")
 
-    print(f"Gepruefte Dateien: {len(checked_files)} | Swift-Dateien: {len(disk_swift)} | Build-Dateien: {len(build_files)}")
+    print(f"Checked files: {len(checked_files)} | Swift files: {len(disk_swift)} | Build files: {len(build_files)}")
     for warning in warnings:
-        print("WARNUNG:", warning)
+        print("WARNING:", warning)
     if errors:
-        print(f"\n{len(errors)} FEHLER:")
+        print(f"\n{len(errors)} ERROR(S):")
         for error in errors:
             print(" -", error)
         return 1
-    print("OK: Projektstruktur, Referenzen, Scheme, Info.plist, Assets und Dateibestand sind konsistent.")
+    print("OK: Project structure, references, scheme, Info.plist, assets and file list are consistent.")
     return 0
 
 

@@ -1,12 +1,12 @@
 import Foundation
 
-/// Reine Zeitlogik. Alle Funktionen sind seiteneffektfrei und werden von der
-/// Engine, der Oberfläche und den Unit-Tests gemeinsam genutzt.
+/// Pure timing logic. All functions are free of side effects and are shared
+/// by the engine, the interface and the unit tests.
 enum CuePlanner {
     static let defaultLead: TimeInterval = 0.06
     static let maxMarkEpsilon: TimeInterval = 0.05
 
-    // MARK: - Validierung und Plan
+    // MARK: - Validation and plan
 
     static func makePlan(
         title: String,
@@ -66,7 +66,7 @@ enum CuePlanner {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return CuePlanningError.emptyTitle.errorDescription }
         guard let timing else {
-            return "Wähle die Songs für den Cue."
+            return "Choose the songs for the cue."
         }
         do {
             _ = try makePlan(title: trimmed, timing: timing, targetAt: targetAt, tracksByID: tracksByID)
@@ -76,7 +76,7 @@ enum CuePlanner {
         }
     }
 
-    // MARK: - Ideale Timeline
+    // MARK: - Ideal timeline
 
     static func idealState(plan: CuePlan, at date: Date) -> IdealState {
         let start = plan.startAt
@@ -119,12 +119,12 @@ enum CuePlanner {
         }
     }
 
-    // MARK: - Einstiegsplanung
+    // MARK: - Entry planning
 
-    /// Plant den Einstieg zum Zeitpunkt `now`.
+    /// Plans the entry at the moment `now`.
     ///
-    /// - `latency`: Ausgabelatenz in Sekunden (0…0,5), die die Engine kompensiert.
-    /// - `lead`: kleiner Vorlauf in Sekunden, bevor der erste Sample gerendert wird.
+    /// - `latency`: output latency in seconds (0…0.5) compensated by the engine.
+    /// - `lead`: small lead time in seconds before the first sample is rendered.
     static func planEntry(
         plan: CuePlan,
         now: Date,
@@ -147,13 +147,13 @@ enum CuePlanner {
 
         let audibleNow = now.addingTimeInterval(safeLead + safeLatency)
 
-        // Nur wenn der ideale Start hörbar noch bevorsteht, planen wir feste Startzeiten.
+        // Only when the ideal start is still ahead audibly do we schedule fixed start times.
         if audibleNow <= plan.startAt {
             let sources = scheduledSourcesFromStart(plan: plan)
             return .wait(sources)
         }
 
-        // Direkt am Ende vorbei (Vorlauf/Latenz überschreiten das Cue-Ende).
+        // Already past the end (lead/latency exceeds the cue end).
         if audibleNow >= plan.endAt {
             return .finished(endedAt: plan.endAt)
         }
@@ -176,7 +176,7 @@ enum CuePlanner {
 
         case .pair(let introTrackId, let outroTrackId, let introDuration, let outroDuration):
             if audibleNow < plan.targetAt {
-                // Intro läuft noch: passend einsteigen, Outro exakt auf T planen.
+                // Intro is still running: join at the right spot, schedule the outro exactly at T.
                 let introPosition = min(introDuration, max(0, audibleNow.timeIntervalSince(plan.startAt)))
                 var sources: [PlannedAudioStart] = []
                 if introPosition < introDuration {
@@ -197,7 +197,7 @@ enum CuePlanner {
                 ))
                 return .join(sources)
             } else {
-                // Der Vorlauf hat den Zielpunkt gerade überschritten: nur noch Outro.
+                // The lead has just crossed the target: only the outro is left.
                 let outroPosition = min(outroDuration, max(0, audibleNow.timeIntervalSince(plan.targetAt)))
                 let remaining = outroDuration - outroPosition
                 if remaining <= 0 {
@@ -214,7 +214,7 @@ enum CuePlanner {
         }
     }
 
-    /// Quellen, die ab Beginn des Cues (Offset 0) geplant werden.
+    /// Sources scheduled from the start of the cue (offset 0).
     static func scheduledSourcesFromStart(plan: CuePlan) -> [PlannedAudioStart] {
         switch plan.kind {
         case .single(let trackId, _, let duration):
@@ -245,10 +245,10 @@ enum CuePlanner {
         }
     }
 
-    // MARK: - Späte Einstiege / Wiederholung
+    // MARK: - Late entries / repeat
 
-    /// Alle manuell möglichen Einstiege zum Zeitpunkt `now` – unabhängig davon,
-    /// ob der Cue bereits beendet ist. Die Reihenfolge ist die Anzeige-Reihenfolge.
+    /// All manual entry options at the moment `now` – regardless of whether
+    /// the cue has already finished. The order is the display order.
     static func replayOptions(
         plan: CuePlan,
         now: Date,
@@ -265,7 +265,7 @@ enum CuePlanner {
             if duration - markSeconds > 0.001 {
                 options.append(LateOption(
                     choice: .singleFromMark,
-                    label: "Ab Zielmarke",
+                    label: "From target mark",
                     role: .song,
                     trackId: trackId,
                     offsetSeconds: min(markSeconds, max(0, duration - 0.001)),
@@ -275,7 +275,7 @@ enum CuePlanner {
             if markSeconds > 0.001 {
                 options.append(LateOption(
                     choice: .singleFromBeginning,
-                    label: "Von vorn",
+                    label: "From the start",
                     role: .song,
                     trackId: trackId,
                     offsetSeconds: 0,
@@ -286,23 +286,23 @@ enum CuePlanner {
 
         case .pair(let introTrackId, let outroTrackId, _, let outroDuration):
             var options: [LateOption] = []
-            // Nur das Outro ist noch verfügbar; das Intro wird nicht nachgeholt.
+            // Only the outro is still available; the intro is not made up.
             options.append(LateOption(
                 choice: .outroFromBeginning,
-                label: "Outro von vorn",
+                label: "Outro from the start",
                 role: .outro,
                 trackId: outroTrackId,
                 offsetSeconds: 0,
                 remainingSeconds: outroDuration
             ))
-            // „Im Takt fortsetzen“ ergibt nur Sinn, wenn wir den Zielpunkt bereits
-            // überschritten haben und das Outro noch nicht zu Ende wäre.
+            // “Join in time” only makes sense when we have already passed the
+            // target and the outro would not have ended yet.
             if now >= plan.targetAt {
                 let alignedOffset = audibleStart.timeIntervalSince(plan.targetAt)
                 if alignedOffset >= 0, alignedOffset < outroDuration - 0.02 {
                     options.append(LateOption(
                         choice: .outroAligned,
-                        label: "Im Takt fortsetzen",
+                        label: "Join in time",
                         role: .outro,
                         trackId: outroTrackId,
                         offsetSeconds: alignedOffset,
@@ -315,7 +315,7 @@ enum CuePlanner {
         }
     }
 
-    /// Sucht eine konkrete späte Option. Gibt `nil` zurück, wenn sie nicht mehr verfügbar ist.
+    /// Finds a specific late option. Returns `nil` if it is no longer available.
     static func lateOption(
         choice: LateChoice,
         plan: CuePlan,
@@ -326,7 +326,7 @@ enum CuePlanner {
         replayOptions(plan: plan, now: now, latency: latency, lead: lead).first { $0.choice == choice }
     }
 
-    /// Für die Engine: ein spät gewählter Einstieg als einzelne Audioquelle.
+    /// For the engine: a late entry chosen by the user as a single audio source.
     static func lateSource(option: LateOption, audibleStart: Date) -> PlannedAudioStart {
         PlannedAudioStart(
             role: option.role,
@@ -347,17 +347,17 @@ enum CuePlanningError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .emptyTitle:
-            return "Gib deinem Cue einen Titel."
+            return "Give your cue a title."
         case .missingTrack(let role):
             switch role {
-            case .intro: return "Wähle ein Intro."
-            case .outro: return "Wähle ein Outro."
-            case .song: return "Wähle einen Song."
+            case .intro: return "Choose an intro."
+            case .outro: return "Choose an outro."
+            case .song: return "Choose a song."
             }
         case .invalidDuration(let role):
-            return "Die Dauer des \(role.label)s ist ungültig."
+            return "The \(role.label.lowercased()) duration is invalid."
         case .markOutOfRange:
-            return "Die Zielmarke muss innerhalb des Songs liegen."
+            return "The target mark must be inside the song."
         }
     }
 }

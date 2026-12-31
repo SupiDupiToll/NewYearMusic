@@ -1,8 +1,8 @@
 {
   "name": "NYM – NewYearMusic",
   "short_name": "NYM",
-  "description": "NYM (NewYearMusic): Lege Songs so auf einen Zeitpunkt, dass der richtige Moment genau dann klingt.",
-  "lang": "de",
+  "description": "NYM (NewYearMusic): line up songs so that the right moment sounds at exactly the right time.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

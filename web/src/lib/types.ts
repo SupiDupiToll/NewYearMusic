@@ -8,9 +8,9 @@ export interface Cue {
   id: string;
   title: string;
   timing: CueTiming;
-  /** Absoluter Zielzeitpunkt in UTC-Millisekunden. */
+  /** Absolute target time in UTC milliseconds. */
   targetAt: number;
-  /** IANA-Zeitzone, in der der Zeitpunkt gewählt und angezeigt wird. */
+  /** IANA time zone in which the time was chosen and is shown. */
   timeZone: string;
   createdAt: number;
   updatedAt: number;
@@ -37,7 +37,7 @@ export interface Track extends TrackMeta {
 export type DraftTiming = CueTiming;
 
 export interface CueDraft {
-  /** ID des gespeicherten Cues, oder null für einen neuen Entwurf. */
+  /** ID of the saved cue, or null for a new draft. */
   id: string | null;
   title: string;
   timing: DraftTiming;

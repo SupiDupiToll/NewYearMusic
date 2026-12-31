@@ -18,6 +18,7 @@
 		1E2BB72340B4AAA4AF411D96 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9869E981C14E3CE5D2AB374 /* Theme.swift */; };
 		23B6694E6F77C3901AFE604C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3723B2AAFAB2D2403E15B80B /* RootView.swift */; };
 		5A7C8722EF504004A6F5840F /* StageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74B948CFD5FF7CA54338C68 /* StageView.swift */; };
+		0A37A11804AB10C874DD8E8D /* ShowcaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 375894A6269A12A2C436FD49 /* ShowcaseView.swift */; };
 		FB4DA39A4EE7F30D30DAB8AF /* CueEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78FA764C387C2EA88BC84789 /* CueEditorView.swift */; };
 		9F3D801F2F854F216AD29C0A /* TrackPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C9166F1185405515ACC2F37 /* TrackPickerView.swift */; };
 		9AF561737312D2D7B5DF687B /* WaveformPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 453276E032856735C119E1F5 /* WaveformPicker.swift */; };
@@ -51,6 +52,7 @@
 		B9869E981C14E3CE5D2AB374 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design/Theme.swift; sourceTree = "<group>"; };
 		3723B2AAFAB2D2403E15B80B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/RootView.swift; sourceTree = "<group>"; };
 		C74B948CFD5FF7CA54338C68 /* StageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/StageView.swift; sourceTree = "<group>"; };
+		375894A6269A12A2C436FD49 /* ShowcaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/ShowcaseView.swift; sourceTree = "<group>"; };
 		78FA764C387C2EA88BC84789 /* CueEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/CueEditorView.swift; sourceTree = "<group>"; };
 		9C9166F1185405515ACC2F37 /* TrackPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/TrackPickerView.swift; sourceTree = "<group>"; };
 		453276E032856735C119E1F5 /* WaveformPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/WaveformPicker.swift; sourceTree = "<group>"; };
@@ -108,6 +110,7 @@
 				197313A2B69E38F8E53947A3 /* TimelineView.swift */,
 				27036622988813A1B33020E6 /* Info.plist */,
 				3723B2AAFAB2D2403E15B80B /* RootView.swift */,
+				375894A6269A12A2C436FD49 /* ShowcaseView.swift */,
 				440D08DC7DCE0B7B51797072 /* PlaybackEngine.swift */,
 				453276E032856735C119E1F5 /* WaveformPicker.swift */,
 				5274622D26A0895368BF48A0 /* night-signal.mp3 */,
@@ -195,10 +198,9 @@
 			};
 			buildConfigurationList = 1F4E3D13C2320EDA50221924 /* Build configuration list for PBXProject "NewYearMusic" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = de;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				de,
 				en,
 				Base,
 			);
@@ -249,6 +251,7 @@
 				1E2BB72340B4AAA4AF411D96 /* Theme.swift in Sources */,
 				23B6694E6F77C3901AFE604C /* RootView.swift in Sources */,
 				5A7C8722EF504004A6F5840F /* StageView.swift in Sources */,
+				0A37A11804AB10C874DD8E8D /* ShowcaseView.swift in Sources */,
 				FB4DA39A4EE7F30D30DAB8AF /* CueEditorView.swift in Sources */,
 				9F3D801F2F854F216AD29C0A /* TrackPickerView.swift in Sources */,
 				9AF561737312D2D7B5DF687B /* WaveformPicker.swift in Sources */,

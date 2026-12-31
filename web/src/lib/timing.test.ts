@@ -16,7 +16,7 @@ import {
   type CueTiming,
 } from './timing';
 
-// 1. Januar 2027, 00:00:00 UTC
+// 1 January 2027, 00:00:00 UTC
 const T = Date.UTC(2027, 0, 1, 0, 0, 0);
 const DURATIONS: Record<string, number> = {
   song: 180,
@@ -27,7 +27,7 @@ const DURATIONS: Record<string, number> = {
 
 function singlePlan(): CuePlan {
   const plan = buildPlan({ mode: 'single', trackId: 'song', markSeconds: 96.5 }, T, DURATIONS);
-  if (!plan) throw new Error('Plan erwartet');
+  if (!plan) throw new Error('Plan expected');
   return plan;
 }
 
@@ -37,12 +37,12 @@ function pairPlan(intro = 24, outro = 30): CuePlan {
     T,
     { intro, outro },
   );
-  if (!plan) throw new Error('Plan erwartet');
+  if (!plan) throw new Error('Plan expected');
   return plan;
 }
 
 describe('buildPlan', () => {
-  it('berechnet Start und Ende für einen Zieltreffer', () => {
+  it('calculates start and end for a target hit', () => {
     const plan = singlePlan();
     expect(plan.mode).toBe('single');
     if (plan.mode !== 'single') return;
@@ -52,23 +52,23 @@ describe('buildPlan', () => {
     expect(plan.duration).toBe(180);
   });
 
-  it('berechnet Start und Ende für Intro + Outro', () => {
+  it('calculates start and end for intro + outro', () => {
     const plan = pairPlan(24, 30);
-    if (plan.mode !== 'pair') throw new Error('Paar erwartet');
+    if (plan.mode !== 'pair') throw new Error('Pair expected');
     expect(plan.startAt).toBe(T - 24_000);
     expect(plan.endAt).toBe(T + 30_000);
     expect(plan.introDuration).toBe(24);
     expect(plan.outroDuration).toBe(30);
   });
 
-  it('akzeptiert eine Zielmarke am Anfang (0) und lehnt Werte am oder nach dem Ende ab', () => {
+  it('accepts a target mark at the start (0) and rejects values at or after the end', () => {
     expect(buildPlan({ mode: 'single', trackId: 'song', markSeconds: 0 }, T, DURATIONS)).not.toBeNull();
     expect(buildPlan({ mode: 'single', trackId: 'song', markSeconds: 180 }, T, DURATIONS)).toBeNull();
     expect(buildPlan({ mode: 'single', trackId: 'song', markSeconds: 200 }, T, DURATIONS)).toBeNull();
     expect(buildPlan({ mode: 'single', trackId: 'song', markSeconds: -1 }, T, DURATIONS)).toBeNull();
   });
 
-  it('lehnt fehlende Songs, ungültige Dauern und ungültige Zielzeiten ab', () => {
+  it('rejects missing songs, invalid durations, and invalid target times', () => {
     expect(buildPlan({ mode: 'single', trackId: 'fehlt', markSeconds: 10 }, T, DURATIONS)).toBeNull();
     expect(buildPlan({ mode: 'single', trackId: 'zero', markSeconds: 0 }, T, { zero: 0 })).toBeNull();
     expect(
@@ -78,19 +78,19 @@ describe('buildPlan', () => {
     expect(buildPlan({ mode: 'pair', introTrackId: 'intro', outroTrackId: 'outro' }, Infinity, DURATIONS)).toBeNull();
   });
 
-  it('erlaubt denselben Song als Intro und Outro', () => {
+  it('allows the same song as intro and outro', () => {
     const plan = buildPlan({ mode: 'pair', introTrackId: 'song', outroTrackId: 'song' }, T, DURATIONS);
     expect(plan?.mode).toBe('pair');
   });
 
-  it('liefert eine stabile Plankennung', () => {
+  it('returns a stable plan key', () => {
     expect(planKey(singlePlan())).toBe(`single|${T}|96.5|180`);
     expect(planKey(pairPlan())).toBe(`pair|${T}|24|30`);
   });
 });
 
 describe('idealStateAt', () => {
-  it('bleibt vor dem Start im Wartezustand', () => {
+  it('stays waiting before the start', () => {
     const plan = singlePlan();
     const state = idealStateAt(plan, plan.startAt - 5000);
     expect(state.phase).toBe('before-start');
@@ -101,7 +101,7 @@ describe('idealStateAt', () => {
     expect(state.msUntilTarget).toBe(101_500);
   });
 
-  it('erreicht die Zielmarke exakt zum Zielpunkt', () => {
+  it('reaches the target mark exactly at the target time', () => {
     const plan = singlePlan();
     const before = idealStateAt(plan, T - 1);
     expect(before.phase).toBe('before-target');
@@ -120,7 +120,7 @@ describe('idealStateAt', () => {
     expect(later.progress).toBeCloseTo(106.5 / 180, 6);
   });
 
-  it('spielt den Song nach dem Zielpunkt bis zum Ende weiter', () => {
+  it('keeps playing the song after the target until the end', () => {
     const plan = singlePlan();
     expect(idealStateAt(plan, plan.endAt - 1).phase).toBe('after-target');
     const done = idealStateAt(plan, plan.endAt);
@@ -129,7 +129,7 @@ describe('idealStateAt', () => {
     expect(done.progress).toBe(1);
   });
 
-  it('wechselt beim Paar exakt am Zielpunkt vom Intro zum Outro', () => {
+  it('switches from intro to outro exactly at the target for a pair', () => {
     const plan = pairPlan(24, 30);
     expect(plan.mode).toBe('pair');
     const before = idealStateAt(plan, T - 1);
@@ -150,7 +150,7 @@ describe('idealStateAt', () => {
     expect(idealStateAt(plan, plan.endAt).phase).toBe('finished');
   });
 
-  it('zeigt vor dem Intro-Start noch keine Rolle', () => {
+  it('shows no role before the intro start', () => {
     const plan = pairPlan(24, 30);
     const state = idealStateAt(plan, plan.startAt - 1);
     expect(state.phase).toBe('before-start');
@@ -159,8 +159,8 @@ describe('idealStateAt', () => {
   });
 });
 
-describe('planEntry – Warten und Einstieg', () => {
-  it('plant vor dem Start feste Quellen für den Einzelsong', () => {
+describe('planEntry – waiting and joining', () => {
+  it('schedules fixed sources for a single song before the start', () => {
     const plan = singlePlan();
     const entry = planEntry(plan, plan.startAt - 1000, 0.02, 0.05);
     expect(entry.kind).toBe('wait');
@@ -170,7 +170,7 @@ describe('planEntry – Warten und Einstieg', () => {
     ]);
   });
 
-  it('plant vor dem Start Intro und Outro auf festen Zeiten', () => {
+  it('schedules intro and outro at fixed times before the start', () => {
     const plan = pairPlan(24, 30);
     const entry = planEntry(plan, plan.startAt - 1000, 0.03, 0.05);
     expect(entry.kind).toBe('wait');
@@ -181,7 +181,7 @@ describe('planEntry – Warten und Einstieg', () => {
     ]);
   });
 
-  it('steigt in einen laufenden Song mit Latenz- und Vorlaufausgleich ein', () => {
+  it('joins a running song with latency and lead compensation', () => {
     const plan = singlePlan();
     const latency = 0.04;
     const lead = 0.05;
@@ -195,14 +195,14 @@ describe('planEntry – Warten und Einstieg', () => {
 
     expect(source.role).toBe('single');
     expect(source.startEpochMs).toBeCloseTo(hearAt, 6);
-    // Position beim hörbaren Einstieg: 96,5 s − (30 s − 0,09 s)
+    // Position at the audible join: 96.5 s − (30 s − 0.09 s)
     expect(source.offsetSeconds).toBeCloseTo(96.5 - 30 + 0.09, 9);
-    // Nach der Restzeit bis T steht der Song exakt auf der Zielmarke.
+    // After the remaining time until T, the song is exactly on the target mark.
     const positionAtTarget = source.offsetSeconds + (T - source.startEpochMs) / 1000;
     expect(positionAtTarget).toBeCloseTo(96.5, 9);
   });
 
-  it('startet sofort am Anfang, wenn der Vorlauf genau am Start liegt', () => {
+  it('starts at the beginning right away when the lead ends exactly at the start', () => {
     const plan = singlePlan();
     const entry = planEntry(plan, plan.startAt - 40, 0, 0.05); // hearAt = startAt + 10 ms
     expect(entry.kind).toBe('join');
@@ -210,13 +210,13 @@ describe('planEntry – Warten und Einstieg', () => {
     expect(entry.sources[0].offsetSeconds).toBeCloseTo(0.01, 9);
   });
 
-  it('wartet noch, wenn der hörbare Start genau auf dem idealen Start liegt', () => {
+  it('keeps waiting when the audible start lands exactly on the ideal start', () => {
     const plan = singlePlan();
     const entry = planEntry(plan, plan.startAt - 50, 0, 0.05);
     expect(entry.kind).toBe('wait');
   });
 
-  it('steigt in ein laufendes Intro ein und plant das Outro exakt auf T', () => {
+  it('joins a running intro and schedules the outro exactly at T', () => {
     const plan = pairPlan(24, 30);
     const latency = 0.02;
     const lead = 0.05;
@@ -236,7 +236,7 @@ describe('planEntry – Warten und Einstieg', () => {
     expect(outro).toEqual({ role: 'outro', startEpochMs: T, offsetSeconds: 0 });
   });
 
-  it('startet nur das Outro, wenn der Vorlauf den Zielpunkt knapp überschreitet', () => {
+  it('starts only the outro when the lead slightly passes the target', () => {
     const plan = pairPlan(24, 30);
     const now = T - 20;
     const latency = 0.03;
@@ -250,7 +250,7 @@ describe('planEntry – Warten und Einstieg', () => {
     expect(entry.sources[0].startEpochMs).toBeCloseTo(now + 80, 6);
   });
 
-  it('begrenzt Latenz auf 0…0,5 s und Vorlauf auf nicht-negative Werte', () => {
+  it('clamps latency to 0…0.5 s and lead to non-negative values', () => {
     const plan = singlePlan();
     const now = T - 30_000;
     const huge = planEntry(plan, now, 5, 0.05);
@@ -260,18 +260,18 @@ describe('planEntry – Warten und Einstieg', () => {
     expect(negative).toEqual(planEntry(plan, now, 0, 0.05));
   });
 
-  it('behandelt den Zielpunkt mit Standardvorlauf', () => {
+  it('treats the target time with the default lead', () => {
     const plan = singlePlan();
     expect(DEFAULT_LEAD_SECONDS).toBe(0.05);
-    const entry = planEntry(plan, T, 0.02); // Standard: 50 ms Vorlauf
+    const entry = planEntry(plan, T, 0.02); // Default: 50 ms lead
     expect(entry.kind).toBe('late');
     if (entry.kind !== 'late') return;
     expect(entry.missedByMs).toBe(0);
   });
 });
 
-describe('planEntry – zu spät und beendet', () => {
-  it('startet bei zu spätem Öffnen nicht automatisch und bietet Zielmarke oder Anfang an', () => {
+describe('planEntry – late and finished', () => {
+  it('does not start automatically when opened late and offers target mark or start', () => {
     const plan = singlePlan();
     const entry = planEntry(plan, T + 2000, 0.04, 0.05);
     expect(entry.kind).toBe('late');
@@ -283,13 +283,13 @@ describe('planEntry – zu spät und beendet', () => {
     ]);
   });
 
-  it('bietet bei Zielmarke 0 keine doppelte Option an', () => {
+  it('does not offer a duplicate option at target mark 0', () => {
     const plan = buildPlan({ mode: 'single', trackId: 'song', markSeconds: 0 }, T, DURATIONS)!;
     const options = lateOptions(plan, T + 5000);
     expect(options).toEqual([{ choice: 'fromMark', offsetSeconds: 0 }]);
   });
 
-  it('bietet beim Paar nach T „Im Takt fortsetzen“ und „Outro von vorn“ an', () => {
+  it('offers "Join in time" and "Outro from the start" for a pair after T', () => {
     const plan = pairPlan(24, 30);
     const latency = 0.04;
     const lead = 0.05;
@@ -302,24 +302,24 @@ describe('planEntry – zu spät und beendet', () => {
     expect(entry.options[1]).toEqual({ choice: 'outroFromStart', offsetSeconds: 0 });
   });
 
-  it('lässt „Im Takt fortsetzen“ weg, wenn das Outro mit Vorlauf nicht mehr läuft', () => {
+  it('omits "Join in time" when the outro is no longer running with the lead', () => {
     const plan = pairPlan(24, 30);
     const options = lateOptions(plan, T + 29_950, 0.04, 0.05);
     expect(options).toEqual([{ choice: 'outroFromStart', offsetSeconds: 0 }]);
   });
 
-  it('meldet „beendet“ nach dem Cue-Ende', () => {
+  it('reports "finished" after the cue ends', () => {
     const plan = pairPlan(24, 30);
     const entry = planEntry(plan, plan.endAt + 1000);
     expect(entry).toEqual({ kind: 'finished', endedAgoMs: 1000 });
 
     const single = singlePlan();
     expect(planEntry(single, single.endAt + 1)).toEqual({ kind: 'finished', endedAgoMs: 1 });
-    // Für den Einzelsong endet der Cue 83,5 s nach dem Zielpunkt.
+    // For a single song, the cue ends 83.5 s after the target.
     expect(planEntry(single, T + 30_000).kind).toBe('late');
   });
 
-  it('liefert späte Startoffsets nur für gültige Auswahlen', () => {
+  it('returns late start offsets only for valid choices', () => {
     const single = singlePlan();
     expect(lateStartOffset(single, 'fromMark', T + 1000, 0.04)).toBe(96.5);
     expect(lateStartOffset(single, 'fromBeginning', T + 1000, 0.04)).toBe(0);
@@ -332,9 +332,9 @@ describe('planEntry – zu spät und beendet', () => {
     expect(lateStartOffset(pair, 'outroAligned', T + 29_990, 0.04, 0.05)).toBeNull();
   });
 
-  it('plant an Silvester (Dezember, Winterzeit) korrekt', () => {
+  it('schedules correctly on New Year\'s Eve (December, winter time)', () => {
     const tz = 'Europe/Berlin';
-    // 31.12.2026 23:59:59 Ortszeit = 22:59:59 UTC (UTC+1)
+    // 31 Dec 2026, 23:59:59 local time = 22:59:59 UTC (UTC+1)
     const target = Date.UTC(2026, 11, 31, 22, 59, 59);
     const plan = buildPlan({ mode: 'single', trackId: 'song', markSeconds: 1 }, target, DURATIONS)!;
     expect(plan.startAt).toBe(Date.UTC(2026, 11, 31, 22, 59, 58));
@@ -342,17 +342,17 @@ describe('planEntry – zu spät und beendet', () => {
     expect(state.phase).toBe('before-target');
     expect(state.positionSeconds).toBe(0);
     expect(countdownParts(target - (target - 1000)).seconds).toBe(1);
-    // Sommerzeit: 1. Juli 2027 00:00 Ortszeit = 22:00 UTC des Vortags (UTC+2)
+    // Summer time: 1 July 2027, 00:00 local time = 22:00 UTC the day before (UTC+2)
     const summer = buildPlan({ mode: 'pair', introTrackId: 'intro', outroTrackId: 'outro' }, Date.UTC(2027, 5, 30, 22, 0, 0), DURATIONS)!;
     expect(summer.startAt).toBe(Date.UTC(2027, 5, 30, 22, 0, 0) - 24_000);
     expect(tz).toBe('Europe/Berlin');
   });
 });
 
-describe('Validierung', () => {
-  const base = { title: 'Jahreswechsel', targetAt: T };
+describe('Validation', () => {
+  const base = { title: 'New Year', targetAt: T };
 
-  it('akzeptiert vollständige Eingaben', () => {
+  it('accepts complete input', () => {
     expect(
       validateCueInput({ ...base, timing: { mode: 'single', trackId: 'song', markSeconds: 10 } }, DURATIONS),
     ).toEqual({});
@@ -361,14 +361,14 @@ describe('Validierung', () => {
     ).toEqual({});
   });
 
-  it('meldet leeren Titel und zu langen Titel', () => {
+  it('reports an empty title and an overly long title', () => {
     const timing: CueTiming = { mode: 'single', trackId: 'song', markSeconds: 10 };
     expect(validateCueInput({ ...base, title: '   ', timing }, DURATIONS).title).toBeTruthy();
     expect(validateCueInput({ ...base, title: 'x'.repeat(81), timing }, DURATIONS).title).toBeTruthy();
     expect(validateCueInput({ ...base, title: 'x'.repeat(80), timing }, DURATIONS).title).toBeUndefined();
   });
 
-  it('meldet fehlende Songs und ungültige Zielmarken feldbezogen', () => {
+  it('reports missing songs and invalid target marks per field', () => {
     expect(
       validateCueInput({ ...base, timing: { mode: 'single', trackId: '', markSeconds: 0 } }, DURATIONS),
     ).toMatchObject({ singleTrack: expect.any(String) });
@@ -386,15 +386,15 @@ describe('Validierung', () => {
     ).toEqual({ introTrack: expect.any(String) });
   });
 
-  it('meldet ungültige Zielzeit', () => {
+  it('reports an invalid target time', () => {
     const timing: CueTiming = { mode: 'single', trackId: 'song', markSeconds: 10 };
     expect(validateCueInput({ ...base, targetAt: NaN, timing }, DURATIONS).targetAt).toBeTruthy();
     expect(validateCueInput({ ...base, targetAt: Infinity, timing }, DURATIONS).targetAt).toBeTruthy();
   });
 });
 
-describe('Datei- und Countdown-Helfer', () => {
-  it('prüft Dateigröße und Typ', () => {
+describe('File and countdown helpers', () => {
+  it('checks file size and type', () => {
     expect(validateAudioFile({ name: 'song.mp3', size: 1000, type: 'audio/mpeg' })).toBeNull();
     expect(validateAudioFile({ name: 'song.m4a', size: 1000, type: '' })).toBeNull();
     expect(validateAudioFile({ name: 'song.mp3', size: 0, type: 'audio/mpeg' })).toBeTruthy();
@@ -403,7 +403,7 @@ describe('Datei- und Countdown-Helfer', () => {
     expect(validateAudioFile({ name: 'notiz.txt', size: 1000, type: 'text/plain' })).toBeTruthy();
   });
 
-  it('prüft die Audiodauer', () => {
+  it('checks audio duration', () => {
     expect(validateAudioDuration(180)).toBeNull();
     expect(validateAudioDuration(0)).toBeTruthy();
     expect(validateAudioDuration(NaN)).toBeTruthy();
@@ -411,7 +411,7 @@ describe('Datei- und Countdown-Helfer', () => {
     expect(validateAudioDuration(20 * 60)).toBeNull();
   });
 
-  it('rechnet Countdown-Teile aufgerundet und nie negativ', () => {
+  it('calculates countdown parts rounded up and never negative', () => {
     expect(countdownParts(1)).toMatchObject({ days: 0, hours: 0, minutes: 0, seconds: 1 });
     expect(countdownParts(1001)).toMatchObject({ minutes: 0, seconds: 2 });
     expect(countdownParts(0)).toMatchObject({ totalSeconds: 0 });

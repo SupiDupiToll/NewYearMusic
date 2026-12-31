@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Arbeitsstand des Cue-Editors. Wird als Wert in `@State` gehalten.
+/// Working state of the cue editor. Kept as a value in `@State`.
 struct CueDraft {
     var id: UUID?
     var title: String
@@ -95,14 +95,14 @@ private enum TrackSlot: String, Identifiable {
 
     var pickerTitle: String {
         switch self {
-        case .single: return "Song wählen"
-        case .intro: return "Intro wählen"
-        case .outro: return "Outro wählen"
+        case .single: return "Choose song"
+        case .intro: return "Choose intro"
+        case .outro: return "Choose outro"
         }
     }
 }
 
-/// Sheet zum Anlegen und Bearbeiten eines Cues.
+/// Sheet for creating and editing a cue.
 struct CueEditorView: View {
     let context: CueEditorContext
 
@@ -181,14 +181,14 @@ struct CueEditorView: View {
                     }
                 }
             }
-            .navigationTitle(context.cueID == nil ? "Neuer Cue" : "Cue bearbeiten")
+            .navigationTitle(context.cueID == nil ? "New cue" : "Edit cue")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Cue speichern") { save() }
+                    Button("Save cue") { save() }
                         .fontWeight(.semibold)
                         .disabled(validationMessage != nil)
                 }
@@ -205,11 +205,11 @@ struct CueEditorView: View {
         }
     }
 
-    // MARK: - Abschnitte
+    // MARK: - Sections
 
     private var titleSection: some View {
         Section("Cue") {
-            TextField("Titel", text: $draft.title, prompt: Text("z. B. Silvester-Drop"))
+            TextField("Title", text: $draft.title, prompt: Text("e.g. New Year drop"))
                 .textInputAutocapitalization(.sentences)
                 .submitLabel(.done)
                 .frame(minHeight: 44)
@@ -218,18 +218,18 @@ struct CueEditorView: View {
 
     private var modeSection: some View {
         Section {
-            Picker("Ablauf", selection: $draft.mode) {
+            Picker("Flow", selection: $draft.mode) {
                 ForEach(CueMode.allCases) { mode in
                     Text(mode.label).tag(mode)
                 }
             }
             .pickerStyle(.segmented)
         } header: {
-            Text("Ablauf")
+            Text("Flow")
         } footer: {
             Text(draft.mode == .single
-                 ? "Ein Song startet so, dass seine Zielmarke genau zum Zeitpunkt erklingt."
-                 : "Das Intro endet genau zum Zeitpunkt, das Outro startet im selben Moment. Ist das Intro länger als die Restzeit, steigt NYM automatisch passend ein.")
+                 ? "A single song starts so that its target mark plays exactly at the target time."
+                 : "The intro ends exactly at the target time and the outro starts at the same moment. If the intro is longer than the remaining time, NYM joins at the right spot automatically.")
         }
     }
 
@@ -256,22 +256,22 @@ struct CueEditorView: View {
                     markSeconds: $draft.markSeconds
                 )
             } else {
-                Text("Wähle zuerst einen Song. Dann kannst du die Zielmarke in der Wellenform setzen.")
+                Text("Choose a song first. Then you can set the target mark on the waveform.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
             }
         } header: {
-            Text("Zielmarke")
+            Text("Target mark")
         } footer: {
-            Text("Ziehe den Zeiger auf die Stelle, die genau zum Zeitpunkt erklingen soll – zum Beispiel den Drop.")
+            Text("Drag the marker to the spot that should play exactly at the target time – for example the drop.")
         }
     }
 
     private var targetSection: some View {
         Section {
             DatePicker(
-                "Datum und Uhrzeit",
+                "Date and time",
                 selection: $draft.targetAt,
                 displayedComponents: [.date, .hourAndMinute]
             )
@@ -280,10 +280,10 @@ struct CueEditorView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    quickButton("In 1 Min") { setTarget(offset: 60) }
-                    quickButton("In 5 Min") { setTarget(offset: 300) }
-                    quickButton("Nächste Stunde") { setNextHour() }
-                    quickButton("Mitternacht") { setNextMidnight() }
+                    quickButton("In 1 min") { setTarget(offset: 60) }
+                    quickButton("In 5 min") { setTarget(offset: 300) }
+                    quickButton("Next hour") { setNextHour() }
+                    quickButton("Midnight") { setNextMidnight() }
                 }
                 .padding(.vertical, 4)
             }
@@ -291,27 +291,27 @@ struct CueEditorView: View {
 
             if let plan = derivedPlan {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("Startet automatisch um \(CueFormat.timeString(plan.startAt, timeZone: draftTimeZone))", systemImage: "timer")
+                    Label("Starts automatically at \(CueFormat.timeString(plan.startAt, timeZone: draftTimeZone))", systemImage: "timer")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.signal)
-                    Text("Zielpunkt: \(CueFormat.dateTimeString(plan.targetAt, timeZone: draftTimeZone)) · Ende: \(CueFormat.timeString(plan.endAt, timeZone: draftTimeZone))")
+                    Text("Target: \(CueFormat.dateTimeString(plan.targetAt, timeZone: draftTimeZone)) · End: \(CueFormat.timeString(plan.endAt, timeZone: draftTimeZone))")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
             } else {
-                Text("Sobald Titel und Songs feststehen, wird hier die automatisch berechnete Startzeit angezeigt.")
+                Text("Once the title and songs are set, the calculated start time appears here.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Zeitpunkt")
+            Text("Target time")
         } footer: {
-            Text("Jedes Datum und jede Uhrzeit ist möglich. Die Zeiten gelten in der Zeitzone \(draftTimeZone.localizedName(for: .generic, locale: Locale(identifier: "de_DE")) ?? draft.timeZoneIdentifier).")
+            Text("Any date and time is possible. Times use the \(draftTimeZone.localizedName(for: .generic, locale: CueFormat.englishLocale) ?? draft.timeZoneIdentifier) time zone.")
         }
     }
 
-    // MARK: - Bausteine
+    // MARK: - Building blocks
 
     private func trackRow(slot: TrackSlot, track: Track?) -> some View {
         Button {
@@ -330,7 +330,7 @@ struct CueEditorView: View {
                     Text(slot.label)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text(track?.title ?? "Song wählen")
+                    Text(track?.title ?? "Choose song")
                         .font(.body.weight(.medium))
                         .foregroundStyle(track == nil ? Color.signal : Color.primary)
                         .lineLimit(2)
@@ -352,8 +352,8 @@ struct CueEditorView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(slot.label): \(track?.title ?? "Song wählen")")
-        .accessibilityHint("Öffnet die Songauswahl")
+        .accessibilityLabel("\(slot.label): \(track?.title ?? "Choose song")")
+        .accessibilityHint("Opens the song picker")
     }
 
     private func quickButton(_ label: String, action: @escaping () -> Void) -> some View {
@@ -393,7 +393,7 @@ struct CueEditorView: View {
         }
     }
 
-    // MARK: - Schnellwahl
+    // MARK: - Quick picks
 
     private func setTarget(offset: TimeInterval) {
         draft.targetAt = Date().addingTimeInterval(offset)
@@ -420,11 +420,11 @@ struct CueEditorView: View {
         saveError = nil
     }
 
-    // MARK: - Speichern
+    // MARK: - Save
 
     private func save() {
         guard let timing = draft.timing else {
-            saveError = validationMessage ?? "Wähle die Songs für den Cue."
+            saveError = validationMessage ?? "Choose the songs for the cue."
             return
         }
         let trimmed = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)

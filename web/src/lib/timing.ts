@@ -1,8 +1,8 @@
 /**
- * Reine Zeitmathematik für NYM (NewYearMusic).
+ * Pure timing math for NYM (NewYearMusic).
  *
- * Alle Funktionen hier sind seiteneffektfrei und kennen weder DOM noch Audio.
- * Engine, Oberfläche und Tests verwenden exakt dieselben Pläne.
+ * All functions here are side-effect free and know neither DOM nor audio.
+ * Engine, UI, and tests use exactly the same plans.
  */
 
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -40,9 +40,9 @@ export type TimelinePhase = 'before-start' | 'before-target' | 'after-target' | 
 export interface IdealState {
   phase: TimelinePhase;
   role: AudioRole | null;
-  /** Position im aktuellen Song (Sekunden) oder null, wenn noch nichts läuft. */
+  /** Position in the current song (seconds), or null when nothing is playing yet. */
   positionSeconds: number | null;
-  /** Fortschritt über den gesamten Cue, 0…1. */
+  /** Progress across the whole cue, 0…1. */
   progress: number;
   msUntilStart: number;
   msUntilTarget: number;
@@ -52,9 +52,9 @@ export interface IdealState {
 export interface SourcePlan {
   role: AudioRole;
   /**
-   * Hörbarer Wanduhr-Zeitpunkt (Epoch ms), zu dem der erste Sample mit
-   * `offsetSeconds` beim Hörer ankommt. Die Engine rechnet ihn in
-   * Renderzeit um: `ctx.currentTime + (startEpochMs - now)/1000 - latency`.
+   * Audible wall-clock time (epoch ms) at which the first sample with
+   * `offsetSeconds` reaches the listener. The engine converts it to render
+   * time: `ctx.currentTime + (startEpochMs - now)/1000 - latency`.
    */
   startEpochMs: number;
   offsetSeconds: number;
@@ -84,10 +84,10 @@ export const ROLE_LABEL: Record<AudioRole, string> = {
 };
 
 export const LATE_LABEL: Record<LateChoice, string> = {
-  fromMark: 'Ab Zielmarke',
-  fromBeginning: 'Von vorn',
-  outroFromStart: 'Outro von vorn',
-  outroAligned: 'Im Takt fortsetzen',
+  fromMark: 'From target mark',
+  fromBeginning: 'From the start',
+  outroFromStart: 'Outro from the start',
+  outroAligned: 'Join in time',
 };
 
 function isFiniteNumber(value: unknown): value is number {
@@ -102,7 +102,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** Baut aus Timing, Zielzeit und bekannten Songdauern einen prüfbaren Plan. */
+/** Builds a verifiable plan from timing, target time, and known song durations. */
 export function buildPlan(
   timing: CueTiming,
   targetAt: number,
@@ -138,35 +138,35 @@ export function buildPlan(
   };
 }
 
-/** Prüft Titel, Songs, Zielmarke und Zeitpunkt. Gibt feldbezogene Meldungen zurück. */
+/** Validates title, songs, target mark, and target time. Returns field-specific messages. */
 export function validateCueInput(
   input: { title: string; timing: CueTiming; targetAt: number },
   durations: Record<string, number | undefined>,
 ): ValidationIssues {
   const issues: ValidationIssues = {};
   const title = input.title.trim();
-  if (!title) issues.title = 'Gib deinem Cue einen Namen.';
-  else if (title.length > 80) issues.title = 'Der Titel darf höchstens 80 Zeichen lang sein.';
-  if (!isFiniteNumber(input.targetAt)) issues.targetAt = 'Wähle ein gültiges Datum und eine Uhrzeit.';
+  if (!title) issues.title = 'Give your cue a name.';
+  else if (title.length > 80) issues.title = 'The title can be at most 80 characters long.';
+  if (!isFiniteNumber(input.targetAt)) issues.targetAt = 'Choose a valid date and time.';
 
   const timing = input.timing;
   if (timing.mode === 'single') {
     const duration = durations[timing.trackId];
     if (!positiveDuration(duration)) {
-      issues.singleTrack = 'Wähle einen Song.';
+      issues.singleTrack = 'Choose a song.';
     } else if (!isFiniteNumber(timing.markSeconds) || timing.markSeconds < 0) {
-      issues.mark = 'Die Zielmarke muss im Song liegen.';
+      issues.mark = 'The target mark must lie inside the song.';
     } else if (timing.markSeconds >= duration) {
-      issues.mark = 'Die Zielmarke muss vor dem Songende liegen.';
+      issues.mark = 'The target mark must lie before the end of the song.';
     }
   } else {
-    if (!positiveDuration(durations[timing.introTrackId])) issues.introTrack = 'Wähle ein Intro.';
-    if (!positiveDuration(durations[timing.outroTrackId])) issues.outroTrack = 'Wähle ein Outro.';
+    if (!positiveDuration(durations[timing.introTrackId])) issues.introTrack = 'Choose an intro.';
+    if (!positiveDuration(durations[timing.outroTrackId])) issues.outroTrack = 'Choose an outro.';
   }
   return issues;
 }
 
-/** Stabile Kennung eines Plans für Engine-Vergleiche. */
+/** Stable identifier for a plan, used for engine comparisons. */
 export function planKey(plan: CuePlan): string {
   if (plan.mode === 'single') {
     return `single|${plan.targetAt}|${plan.markSeconds}|${plan.duration}`;
@@ -174,7 +174,7 @@ export function planKey(plan: CuePlan): string {
   return `pair|${plan.targetAt}|${plan.introDuration}|${plan.outroDuration}`;
 }
 
-/** Ideale Timeline, wenn der Cue ohne Unterbrechung seit seiner Startzeit liefe. */
+/** Ideal timeline if the cue ran from its start time without interruption. */
 export function idealStateAt(plan: CuePlan, nowMs: number): IdealState {
   const msUntilStart = plan.startAt - nowMs;
   const msUntilTarget = plan.targetAt - nowMs;
@@ -252,7 +252,7 @@ function sourcesFromStart(plan: CuePlan): SourcePlan[] {
   ];
 }
 
-/** Mögliche manuelle Einstiege nach dem Zielpunkt, in Anzeige-Reihenfolge. */
+/** Possible manual starts after the target time, in display order. */
 export function lateOptions(
   plan: CuePlan,
   nowMs: number,
@@ -283,7 +283,7 @@ export function lateOptions(
   return options;
 }
 
-/** Konkreter Startoffset für eine späte Auswahl – null, wenn sie nicht verfügbar ist. */
+/** Concrete start offset for a late choice – null if it is not available. */
 export function lateStartOffset(
   plan: CuePlan,
   choice: LateChoice,
@@ -296,10 +296,10 @@ export function lateStartOffset(
 }
 
 /**
- * Entscheidet, was beim Scharfschalten zur Zeit `nowMs` zu tun ist.
+ * Decides what to do when arming at time `nowMs`.
  *
- * - `latencySeconds`: Ausgabelatenz, die die Engine kompensiert (0…0,5 s).
- * - `leadSeconds`: Vorlauf, bevor der erste Sample gerendert wird.
+ * - `latencySeconds`: output latency compensated by the engine (0…0.5 s).
+ * - `leadSeconds`: lead time before the first sample is rendered.
  */
 export function planEntry(
   plan: CuePlan,
@@ -321,7 +321,7 @@ export function planEntry(
     };
   }
 
-  // Hörbarer Zeitpunkt, zu dem der erste gerenderte Sample beim Hörer ankommt.
+  // Audible time at which the first rendered sample reaches the listener.
   const hearAt = nowMs + (lead + latency) * 1000;
 
   if (hearAt <= plan.startAt) {
@@ -360,30 +360,30 @@ export function planEntry(
   };
 }
 
-/** Date limits for imported audio. Returns a user-facing German message or null. */
+/** Date limits for imported audio. Returns a user-facing message or null. */
 export function validateAudioFile(file: { name: string; size: number; type: string }): string | null {
-  if (!file.name) return 'Die Datei hat keinen Namen.';
-  if (file.size <= 0) return 'Die Datei ist leer.';
-  if (file.size > MAX_FILE_BYTES) return 'Die Datei ist größer als 50 MB. Wähle eine kürzere Aufnahme.';
+  if (!file.name) return 'The file has no name.';
+  if (file.size <= 0) return 'The file is empty.';
+  if (file.size > MAX_FILE_BYTES) return 'The file is larger than 50 MB. Choose a shorter recording.';
   const supportedExt = /\.(mp3|mpga|m4a|aac|wav|wave|ogg|oga|opus|flac|webm)$/i.test(file.name);
   if (!file.type.startsWith('audio/') && !supportedExt) {
-    return 'Das ist keine unterstützte Audiodatei. Nimm MP3, M4A, WAV oder OGG.';
+    return 'This is not a supported audio file. Use MP3, M4A, WAV, or OGG.';
   }
   return null;
 }
 
-/** Prüft die dekodierte Dauer. */
+/** Checks the decoded duration. */
 export function validateAudioDuration(durationSeconds: number): string | null {
   if (!isFiniteNumber(durationSeconds) || durationSeconds <= 0) {
-    return 'Die Audiodatei konnte nicht gelesen werden.';
+    return 'The audio file could not be read.';
   }
   if (durationSeconds > MAX_DURATION_SECONDS) {
-    return 'Der Song ist länger als 20 Minuten. Wähle eine kürzere Datei.';
+    return 'The song is longer than 20 minutes. Choose a shorter file.';
   }
   return null;
 }
 
-/** Countdown in Tage/Stunden/Minuten/Sekunden, aufgerundet auf ganze Sekunden. */
+/** Countdown in days/hours/minutes/seconds, rounded up to whole seconds. */
 export function countdownParts(msRemaining: number): {
   days: number;
   hours: number;
@@ -399,10 +399,10 @@ export function countdownParts(msRemaining: number): {
   return { days, hours, minutes, seconds, totalSeconds };
 }
 
-/** Fügt einen Cue-Plan in eine kompakte, testbare Beschreibung für aria-labels um. */
+/** Turns a cue plan into a compact, testable description for aria-labels. */
 export function describePlan(plan: CuePlan): string {
   if (plan.mode === 'single') {
-    return `Ein Song, Zielmarke bei ${plan.markSeconds.toFixed(2)} Sekunden`;
+    return `One song, target mark at ${plan.markSeconds.toFixed(2)} seconds`;
   }
-  return `Intro mit ${plan.introDuration.toFixed(1)} Sekunden, danach Outro mit ${plan.outroDuration.toFixed(1)} Sekunden`;
+  return `Intro lasting ${plan.introDuration.toFixed(1)} seconds, then outro lasting ${plan.outroDuration.toFixed(1)} seconds`;
 }

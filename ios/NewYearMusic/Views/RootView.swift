@@ -17,13 +17,13 @@ struct RootView: View {
         TabView(selection: $selectedTab) {
             StageView(editorContext: $editorContext)
                 .tabItem {
-                    Label("Bühne", systemImage: "metronome")
+                    Label("Stage", systemImage: "metronome")
                 }
                 .tag(AppTab.stage)
 
             LibraryView(selectedTab: $selectedTab, editorContext: $editorContext)
                 .tabItem {
-                    Label("Bibliothek", systemImage: "music.note.list")
+                    Label("Library", systemImage: "music.note.list")
                 }
                 .tag(AppTab.library)
         }

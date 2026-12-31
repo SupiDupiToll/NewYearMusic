@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Wellenform-Auswahl der Zielmarke für den Einzelsong.
-/// Unterstützt Ziehen, ±1-Sekunden-Knöpfe und VoiceOver (`adjustableAction`).
+/// Waveform selector for the target mark in a single-song cue.
+/// Supports dragging, ±1-second buttons and VoiceOver (`adjustableAction`).
 struct WaveformPicker: View {
     let peaks: [Float]
     let duration: TimeInterval
@@ -22,7 +22,7 @@ struct WaveformPicker: View {
                     .font(.system(.title2, design: .rounded, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Color.primary)
-                Text("von \(CueFormat.clock(duration))")
+                Text("of \(CueFormat.clock(duration))")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
@@ -79,9 +79,9 @@ struct WaveformPicker: View {
                 .frame(height: 112)
                 .contentShape(Rectangle())
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Zielmarke im Song")
-                .accessibilityValue("\(CueFormat.clock(clampedMark)) von \(CueFormat.clock(duration))")
-                .accessibilityHint("Wische nach oben oder unten, um die Zielmarke in Ein-Sekunden-Schritten zu verschieben.")
+                .accessibilityLabel("Target mark in the song")
+                .accessibilityValue("\(CueFormat.clock(clampedMark)) of \(CueFormat.clock(duration))")
+                .accessibilityHint("Swipe up or down to move the target mark in one-second steps.")
                 .accessibilityAdjustableAction { direction in
                     switch direction {
                     case .increment:
@@ -92,8 +92,8 @@ struct WaveformPicker: View {
                         break
                     }
                 }
-                .accessibilityAction(named: Text("Zielmarke eine Sekunde zurück")) { adjust(by: -1) }
-                .accessibilityAction(named: Text("Zielmarke eine Sekunde vor")) { adjust(by: 1) }
+                .accessibilityAction(named: Text("Move target mark back one second")) { adjust(by: -1) }
+                .accessibilityAction(named: Text("Move target mark forward one second")) { adjust(by: 1) }
                 .onChange(of: duration) { _, newValue in
                     let limit = max(0, newValue - 0.05)
                     if markSeconds > limit {
@@ -113,7 +113,7 @@ struct WaveformPicker: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(clampedMark <= 0.001)
-                .accessibilityLabel("Zielmarke eine Sekunde zurück")
+                .accessibilityLabel("Move target mark back one second")
 
                 Button {
                     adjust(by: 1)
@@ -124,7 +124,7 @@ struct WaveformPicker: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(clampedMark >= maxMark - 0.001)
-                .accessibilityLabel("Zielmarke eine Sekunde vor")
+                .accessibilityLabel("Move target mark forward one second")
             }
         }
         .padding(.vertical, 4)

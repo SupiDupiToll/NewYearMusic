@@ -15,11 +15,11 @@ const DEMO_TRACKS: DemoDef[] = [
   { fileName: 'first-light.mp3', title: 'First Light' },
 ];
 
-const DEMO_CUE_TITLE = 'Demo: Mitternacht';
+const DEMO_CUE_TITLE = 'Demo: Midnight';
 
 /**
- * Lädt die gebündelten Demo-Tracks in die lokale Bibliothek und legt einen
- * Paar-Cue an, dessen Ziel 40 Sekunden in der Zukunft liegt.
+ * Loads the bundled demo tracks into the local library and creates a pair cue
+ * whose target is 40 seconds in the future.
  */
 export async function loadDemoCue(
   engine: PlaybackEngine,
@@ -38,15 +38,15 @@ export async function loadDemoCue(
     try {
       response = await fetch(`${base}demo/${def.fileName}`);
     } catch {
-      throw new Error('Die Demo-Musik konnte nicht geladen werden. Prüfe die Verbindung zum Server.');
+      throw new Error('The demo music could not be loaded. Check the connection to the server.');
     }
     if (!response.ok) {
-      throw new Error(`Die Demo-Datei „${def.fileName}“ fehlt auf dem Server.`);
+      throw new Error(`The demo file “${def.fileName}” is missing on the server.`);
     }
     const blob = await response.blob();
     const buffer = await engine.decodeForImport(blob);
     const durationError = validateAudioDuration(buffer.duration);
-    if (durationError) throw new Error(`Demo-Track „${def.title}“: ${durationError}`);
+    if (durationError) throw new Error(`Demo track “${def.title}”: ${durationError}`);
 
     const track: Track = {
       id: newId(),
@@ -70,7 +70,7 @@ export async function loadDemoCue(
 
   const intro = tracks.find((t) => t.isDemo && t.fileName === 'night-signal.mp3');
   const outro = tracks.find((t) => t.isDemo && t.fileName === 'first-light.mp3');
-  if (!intro || !outro) throw new Error('Die Demo-Tracks sind unvollständig.');
+  if (!intro || !outro) throw new Error('The demo tracks are incomplete.');
 
   const now = Date.now();
   const timeZone = localTimeZone();

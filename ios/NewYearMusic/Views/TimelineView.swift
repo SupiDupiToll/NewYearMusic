@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// Signatur der App: die „Zeitpartitur“.
-/// Zeigt Start, Zielpunkt und Ende auf einer gemeinsamen Skala. Der Zielpunkt
-/// ist ein schwerer kupferner Taktstrich mit Probenzeichen „ZIEL“; Blöcke für
-/// Intro, Song und Outro sitzen auf der Zeitachse. Bei laufendem Cue wandert
-/// ein limettenfarbener Jetzt-Zeiger über die Partitur.
+/// The app's signature: the “time score”.
+/// Shows start, target and end on one shared scale. The target is a heavy
+/// copper bar with the rehearsal mark “TARGET”; blocks for intro, song and
+/// outro sit on the timeline. While a cue is running, a lime “now” pointer
+/// moves across the score.
 struct CueTimelineView: View {
     let plan: CuePlan
     let now: Date
     let timeZone: TimeZone
-    /// true, sobald der Cue scharf ist oder läuft (für den Jetzt-Zeiger).
+    /// true as soon as the cue is armed or playing (for the now pointer).
     let active: Bool
 
     var body: some View {
@@ -31,7 +31,7 @@ struct CueTimelineView: View {
         }
         .frame(height: 132)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Zeitpartitur")
+        .accessibilityLabel("Time score")
         .accessibilityValue(summary)
     }
 
@@ -49,13 +49,13 @@ struct CueTimelineView: View {
         let end = CueFormat.timeString(plan.endAt, timeZone: zone)
         switch plan.kind {
         case .single(_, let markSeconds, let duration):
-            return "Song von \(start) bis \(end). Zielmarke bei \(CueFormat.clock(markSeconds)) von \(CueFormat.clock(duration)) wird um \(target) erreicht."
+            return "Song from \(start) to \(end). Target mark at \(CueFormat.clock(markSeconds)) of \(CueFormat.clock(duration)) is reached at \(target)."
         case .pair(_, _, let introDuration, let outroDuration):
-            return "Intro von \(start) bis \(target), Dauer \(CueFormat.clock(introDuration)). Outro ab \(target) bis \(end), Dauer \(CueFormat.clock(outroDuration))."
+            return "Intro from \(start) to \(target), duration \(CueFormat.clock(introDuration)). Outro from \(target) to \(end), duration \(CueFormat.clock(outroDuration))."
         }
     }
 
-    // MARK: - Zeichnung
+    // MARK: - Drawing
 
     private func draw(
         context: inout GraphicsContext,
@@ -75,11 +75,11 @@ struct CueTimelineView: View {
             horizontalInset + min(1, max(0, p)) * plotWidth
         }
 
-        // Grundfläche der Partitur
+        // Base surface of the score
         let trackPath = Path(roundedRect: trackRect, cornerRadius: 12, style: .continuous)
         context.fill(trackPath, with: .color(Color.stageRaised))
 
-        // Taktstriche als Orientierung (gleichmäßige Zeitraster)
+        // Bar lines as orientation (even time grid)
         for index in 1..<8 {
             let tickX = horizontalInset + plotWidth * CGFloat(index) / 8
             var tick = Path()
@@ -90,7 +90,7 @@ struct CueTimelineView: View {
 
         let targetX = x(for: targetProgress)
 
-        // Rollenblöcke
+        // Role blocks
         switch plan.kind {
         case .single:
             drawBlock(
@@ -133,7 +133,7 @@ struct CueTimelineView: View {
             )
         }
 
-        // Zielmarke: schwerer Taktstrich + Probenzeichen „ZIEL“
+        // Target mark: heavy bar + rehearsal mark “TARGET”
         let markerTop: CGFloat = 26
         let markerBottom = trackY + trackHeight + 4
         var bar = Path()
@@ -141,20 +141,20 @@ struct CueTimelineView: View {
         bar.addLine(to: CGPoint(x: targetX, y: markerBottom))
         context.stroke(bar, with: .color(Color.copper), style: StrokeStyle(lineWidth: 4, lineCap: .round))
 
-        let boxSize = CGSize(width: 48, height: 24)
+        let boxSize = CGSize(width: 62, height: 24)
         let boxX = min(max(horizontalInset, targetX - boxSize.width / 2), size.width - horizontalInset - boxSize.width)
         let boxRect = CGRect(x: boxX, y: 4, width: boxSize.width, height: boxSize.height)
         let boxPath = Path(roundedRect: boxRect, cornerRadius: 6, style: .continuous)
         context.fill(boxPath, with: .color(Color.copper))
         context.draw(
-            Text("ZIEL")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+            Text("TARGET")
+                .font(.system(size: 11, weight: .heavy, design: .rounded))
                 .foregroundColor(Color.inkOnPaper),
             at: CGPoint(x: boxRect.midX, y: boxRect.midY),
             anchor: .center
         )
 
-        // Jetzt-Zeiger (nur während aktivem Cue und innerhalb der Partitur)
+        // Now pointer (only during an active cue and within the score)
         if active, now >= plan.startAt, now <= plan.endAt {
             let nowX = x(for: nowProgress)
             var pointer = Path()
@@ -165,7 +165,7 @@ struct CueTimelineView: View {
             context.fill(dot, with: .color(Color.lime))
         }
 
-        // Start- und Endzeit unter der Partitur
+        // Start and end times below the score
         let labelFont = Font.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit()
         context.draw(
             Text(startLabel).font(labelFont).foregroundColor(Color.stageMuted),
@@ -183,7 +183,7 @@ struct CueTimelineView: View {
             anchor: .leading
         )
         context.draw(
-            Text("Ende").font(.system(size: 11, weight: .medium)).foregroundColor(Color.stageMuted.opacity(0.8)),
+            Text("End").font(.system(size: 11, weight: .medium)).foregroundColor(Color.stageMuted.opacity(0.8)),
             at: CGPoint(x: size.width - horizontalInset, y: size.height - 30),
             anchor: .trailing
         )

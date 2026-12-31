@@ -1,12 +1,12 @@
 import SwiftUI
 
-// MARK: - Farben
+// MARK: - Colors
 
 extension Color {
-    /// Akzent aus dem Asset-Katalog: hell #C8401C, dunkel #FF6B45.
+    /// Accent from the asset catalog: light #C8401C, dark #FF6B45.
     static let signal = Color("AccentColor")
 
-    // Feste Farben der Bühnenkarte (unabhängig von Light/Dark Mode).
+    // Fixed colors of the stage card (independent of light/dark mode).
     static let stageInk = Color(red: 12.0 / 255.0, green: 27.0 / 255.0, blue: 42.0 / 255.0)      // #0C1B2A
     static let stageRaised = Color(red: 22.0 / 255.0, green: 45.0 / 255.0, blue: 66.0 / 255.0)  // #162D42
     static let stagePaper = Color(red: 241.0 / 255.0, green: 240.0 / 255.0, blue: 232.0 / 255.0) // #F1F0E8
@@ -23,9 +23,9 @@ enum StageMetrics {
     static let controlRadius: CGFloat = 14
 }
 
-// MARK: - Knöpfe
+// MARK: - Buttons
 
-/// Großflächiger Knopf auf der dunklen Bühnenkarte. Mindesthöhe 52 pt.
+/// Full-width button on the dark stage card. Minimum height 52 pt.
 struct StageButtonStyle: ButtonStyle {
     enum Kind {
         case primary
@@ -77,7 +77,7 @@ struct StageButtonStyle: ButtonStyle {
     }
 }
 
-/// Kleiner Schnellwahl-Chip im hellen Cue-Sheet (44 pt Zielhöhe).
+/// Small quick-pick chip in the light cue sheet (44 pt target height).
 struct QuickChipStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -96,7 +96,7 @@ struct QuickChipStyle: ButtonStyle {
     }
 }
 
-// MARK: - Status-Chip auf der Bühne
+// MARK: - Status chip on the stage
 
 struct StageChip: View {
     enum Tone {
@@ -138,7 +138,7 @@ struct StageChip: View {
     }
 }
 
-// MARK: - Rollen-Marke (Probenzeichen)
+// MARK: - Role tag (rehearsal mark)
 
 struct RoleTag: View {
     let role: CueRole
@@ -157,7 +157,7 @@ struct RoleTag: View {
     }
 }
 
-// MARK: - Hinweisbanner außerhalb der Bühne
+// MARK: - Notice banner outside the stage
 
 struct PlaybackMessageBanner: View {
     let message: PlaybackMessage
@@ -199,7 +199,7 @@ struct PlaybackMessageBanner: View {
     }
 }
 
-// MARK: - Abschnittsüberschrift außerhalb von Form/List
+// MARK: - Section heading outside Form/List
 
 struct SectionTitle: View {
     let text: String

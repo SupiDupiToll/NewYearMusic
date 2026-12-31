@@ -1,6 +1,6 @@
 import Foundation
 
-/// Rolle eines Songs innerhalb eines Cues.
+/// Role of a song inside a cue.
 enum CueRole: String, Equatable, Hashable {
     case intro
     case song
@@ -23,7 +23,7 @@ enum CueRole: String, Equatable, Hashable {
     }
 }
 
-/// Ausführbarer Plan: Start, Zielpunkt und Ende stehen als absolute Zeitpunkte fest.
+/// Executable plan: start, target and end are fixed absolute times.
 struct CuePlan: Equatable {
     enum Kind: Equatable {
         case single(trackId: UUID, markSeconds: TimeInterval, duration: TimeInterval)
@@ -40,7 +40,7 @@ struct CuePlan: Equatable {
         }
     }
 
-    /// Hörbarer Beginn: Bei Zieltreffer `T − Marke`, bei Paar `T − Intro-Dauer`.
+    /// Audible start: `T − mark` for a target hit, `T − intro duration` for a pair.
     var startAt: Date {
         switch kind {
         case .single(_, let markSeconds, _):
@@ -50,7 +50,7 @@ struct CuePlan: Equatable {
         }
     }
 
-    /// Hörbares Ende des letzten Songs.
+    /// Audible end of the last song.
     var endAt: Date {
         switch kind {
         case .single(_, let markSeconds, let duration):
@@ -64,7 +64,7 @@ struct CuePlan: Equatable {
         max(0, endAt.timeIntervalSince(startAt))
     }
 
-    /// Gesamtdauer der Wiedergabe ab Start (Songlänge bzw. Intro + Outro).
+    /// Total playback duration from the start (song length or intro + outro).
     var playbackDuration: TimeInterval {
         switch kind {
         case .single(_, _, let duration): return duration
@@ -86,8 +86,8 @@ struct CuePlan: Equatable {
     }
 }
 
-/// Eine einzuplanende Audioquelle. `startAt` ist der hörbare Wanduhr-Zeitpunkt,
-/// an dem der erste Sample mit Offset `offsetSeconds` zu hören sein soll.
+/// An audio source to be scheduled. `startAt` is the audible wall-clock time
+/// at which the first sample with offset `offsetSeconds` should be heard.
 struct PlannedAudioStart: Equatable {
     let role: CueRole
     let trackId: UUID
@@ -96,15 +96,15 @@ struct PlannedAudioStart: Equatable {
     let remainingSeconds: TimeInterval
 }
 
-/// Ergebnis der Einstiegsplanung zum Zeitpunkt `now`.
+/// Result of entry planning at the moment `now`.
 enum EntryPlan: Equatable {
-    /// Alle Quellen liegen in der Zukunft; die erste startet bei `startAt`.
+    /// All sources lie in the future; the first starts at `startAt`.
     case wait([PlannedAudioStart])
-    /// Erste Quelle startet sofort mit Vorlauf, weitere (Outro) werden auf `T` geplant.
+    /// First source starts right away with a small lead; later sources (outro) are scheduled at `T`.
     case join([PlannedAudioStart])
-    /// Der Zielpunkt ist vorbei; es wird nicht automatisch gestartet.
+    /// The target time has passed; playback does not start automatically.
     case late(LateState)
-    /// Der gesamte Cue liegt hinter uns.
+    /// The whole cue is behind us.
     case finished(endedAt: Date)
 
     var isWait: Bool {
@@ -123,7 +123,7 @@ struct LateState: Equatable {
     let options: [LateOption]
 }
 
-/// Ein manuell auslösbarer Einstieg nach dem Zielpunkt (oder eine Wiederholung).
+/// A manually triggered entry after the target (or a repeat).
 enum LateChoice: String, Equatable, Hashable {
     case singleFromMark
     case singleFromBeginning
@@ -140,7 +140,7 @@ struct LateOption: Equatable {
     let remainingSeconds: TimeInterval
 }
 
-/// Zustand der idealen Timeline zu einem Zeitpunkt (ohne Bezug auf tatsächliche Engine-Aktionen).
+/// State of the ideal timeline at a given time (independent of actual engine actions).
 struct IdealState: Equatable {
     enum Phase: Equatable {
         case beforeStart
@@ -156,7 +156,7 @@ struct IdealState: Equatable {
     let progress: Double
 }
 
-/// Beschreibt eine freie Wiedergabe nach dem Zielpunkt (nicht mehr synchron zum Ziel).
+/// Describes free playback after the target (no longer synced to the target).
 struct LatePlaybackContext: Equatable {
     let choice: LateChoice
     let role: CueRole
@@ -175,7 +175,7 @@ struct LatePlaybackContext: Equatable {
     }
 }
 
-// MARK: - Formatierung
+// MARK: - Formatting
 
 struct CountdownParts: Equatable {
     let days: Int
@@ -187,29 +187,29 @@ struct CountdownParts: Equatable {
         days * 86400 + hours * 3600 + minutes * 60 + seconds
     }
 
-    /// Kompakte Hauptanzeige: „HH:MM:SS“ bzw. „2 T 04:12:33“.
+    /// Compact main display: “HH:MM:SS” or “2d 04:12:33”.
     var mainText: String {
         let time = String(format: "%02d:%02d:%02d", hours, minutes, seconds)
         if days > 0 {
-            return "\(days) T \(time)"
+            return "\(days)d \(time)"
         }
         return time
     }
 
     var accessibleText: String {
         var parts: [String] = []
-        if days > 0 { parts.append(days == 1 ? "1 Tag" : "\(days) Tage") }
-        parts.append(hours == 1 ? "1 Stunde" : "\(hours) Stunden")
-        parts.append(minutes == 1 ? "1 Minute" : "\(minutes) Minuten")
-        parts.append(seconds == 1 ? "1 Sekunde" : "\(seconds) Sekunden")
+        if days > 0 { parts.append(days == 1 ? "1 day" : "\(days) days") }
+        parts.append(hours == 1 ? "1 hour" : "\(hours) hours")
+        parts.append(minutes == 1 ? "1 minute" : "\(minutes) minutes")
+        parts.append(seconds == 1 ? "1 second" : "\(seconds) seconds")
         return parts.joined(separator: ", ")
     }
 }
 
 enum CueFormat {
-    static let germanLocale = Locale(identifier: "de_DE")
+    static let englishLocale = Locale(identifier: "en_GB")
 
-    /// Countdown-Rundung: positive Restzeit wird auf volle Sekunden aufgerundet.
+    /// Countdown rounding: positive remaining time is rounded up to full seconds.
     static func countdownParts(remaining: TimeInterval) -> CountdownParts {
         let total = max(0, Int(ceil(remaining)))
         return CountdownParts(
@@ -220,7 +220,7 @@ enum CueFormat {
         )
     }
 
-    /// „m:ss“ bzw. „h:mm:ss“ für Songpositionen und -dauern.
+    /// “m:ss” or “h:mm:ss” for song positions and durations.
     static func clock(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds.rounded(.down)))
         let h = total / 3600
@@ -232,17 +232,17 @@ enum CueFormat {
         return String(format: "%d:%02d", m, s)
     }
 
-    /// „m:ss,ze“ für Feinwerte an der Zielmarke.
+    /// “m:ss.t” for precise values at the target mark.
     static func clockWithTenths(_ seconds: TimeInterval) -> String {
         let safe = max(0, seconds)
         let whole = Int(safe.rounded(.down))
         let tenths = min(9, Int(((safe - Double(whole)) * 10).rounded(.down)))
-        return String(format: "%d:%02d,%d", whole / 60, whole % 60, tenths)
+        return String(format: "%d:%02d.%d", whole / 60, whole % 60, tenths)
     }
 
     static func timeString(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
-        formatter.locale = germanLocale
+        formatter.locale = englishLocale
         formatter.timeZone = timeZone
         formatter.dateFormat = "HH:mm:ss"
         return formatter.string(from: date)
@@ -250,39 +250,36 @@ enum CueFormat {
 
     static func shortTimeString(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
-        formatter.locale = germanLocale
+        formatter.locale = englishLocale
         formatter.timeZone = timeZone
         formatter.dateFormat = "HH:mm"
         return formatter.string(from: date)
     }
 
-    /// „Mi., 31. Dez. · 00:00“
+    /// “Fri, 1 Jan · 00:00”
     static func targetLine(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
-        formatter.locale = germanLocale
+        formatter.locale = englishLocale
         formatter.timeZone = timeZone
-        formatter.dateFormat = "EEE, d. MMM · HH:mm"
-        let raw = formatter.string(from: date)
-        return raw.prefix(1).uppercased() + String(raw.dropFirst())
+        formatter.dateFormat = "EEE, d MMM · HH:mm"
+        return formatter.string(from: date)
     }
 
-    /// „Mittwoch, 31. Dezember 2026“
+    /// “Friday, 1 January 2027”
     static func longDate(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
-        formatter.locale = germanLocale
+        formatter.locale = englishLocale
         formatter.timeZone = timeZone
-        formatter.dateFormat = "EEEE, d. MMMM yyyy"
-        let raw = formatter.string(from: date)
-        return raw.prefix(1).uppercased() + String(raw.dropFirst())
+        formatter.dateFormat = "EEEE, d MMMM yyyy"
+        return formatter.string(from: date)
     }
 
     static func dateTimeString(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
-        formatter.locale = germanLocale
+        formatter.locale = englishLocale
         formatter.timeZone = timeZone
-        formatter.dateFormat = "EEE, d. MMM · HH:mm:ss"
-        let raw = formatter.string(from: date)
-        return raw.prefix(1).uppercased() + String(raw.dropFirst())
+        formatter.dateFormat = "EEE, d MMM · HH:mm:ss"
+        return formatter.string(from: date)
     }
 
     static func sameDay(_ a: Date, _ b: Date, timeZone: TimeZone) -> Bool {
@@ -291,25 +288,25 @@ enum CueFormat {
         return calendar.isDate(a, inSameDayAs: b)
     }
 
-    /// „31. Dez.“ für Tagesangaben in Ablaufzeilen.
+    /// “1 Jan” for day labels in schedule rows.
     static func dayString(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
-        formatter.locale = germanLocale
+        formatter.locale = englishLocale
         formatter.timeZone = timeZone
-        formatter.dateFormat = "d. MMM"
+        formatter.dateFormat = "d MMM"
         return formatter.string(from: date)
     }
 
-    /// „2 Std. 14 Min.“ für längere Abstände.
+    /// “2 hr 14 min” for longer intervals.
     static func roughDuration(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds.rounded()))
-        if total < 60 { return "\(total) Sek." }
+        if total < 60 { return "\(total) sec" }
         let minutes = total / 60
-        if minutes < 60 { return "\(minutes) Min." }
+        if minutes < 60 { return "\(minutes) min" }
         let hours = minutes / 60
         let restMinutes = minutes % 60
-        if restMinutes == 0 { return "\(hours) Std." }
-        return "\(hours) Std. \(restMinutes) Min."
+        if restMinutes == 0 { return "\(hours) hr" }
+        return "\(hours) hr \(restMinutes) min"
     }
 
     static func trackTitle(fromFileName fileName: String) -> String {
@@ -319,6 +316,6 @@ enum CueFormat {
             .replacingOccurrences(of: "-", with: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let collapsed = cleaned.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
-        return collapsed.isEmpty ? "Unbenannter Song" : collapsed
+        return collapsed.isEmpty ? "Untitled song" : collapsed
     }
 }

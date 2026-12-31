@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Erzeugt das AppIcon (1024x1024 PNG) ohne externe Abhaengigkeiten.
+"""Creates the AppIcon (1024x1024 PNG) without external dependencies.
 
-Motiv: Tiefes Tintenblau, fuenf angedeutete Notenlinien, eine helle Horizontlinie,
-ein kupferner Punkt, der genau auf der Linie landet, und ein kupferner Taktstrich.
-Das Bild wird bei 2048x2048 gerastert und 2x2 auf 1024x1024 heruntergerechnet.
+Motif: deep ink blue, five suggested staff lines, a light horizon line,
+a copper dot landing exactly on the line, and a copper bar line.
+The image is rasterized at 2048x2048 and downsampled 2x2 to 1024x1024.
 """
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ import struct
 import zlib
 from pathlib import Path
 
-S = 2048          # Rastergroesse
-OUT = 1024        # Zielgroesse
-SS = 2            # Downsample-Faktor
+S = 2048          # raster size
+OUT = 1024        # target size
+SS = 2            # downsample factor
 
 BG = (12, 27, 42)         # #0C1B2A
 RAISED = (22, 45, 66)     # #162D42
@@ -37,46 +37,46 @@ def rounded_rect_hit(x, y, x0, y0, x1, y1, r):
 
 
 def coverage_at(x, y):
-    """Farbe an einem Abtastpunkt (2048er-Koordinaten)."""
+    """Color at a sample point (2048 coordinates)."""
     color = BG
 
-    # Weicher, leicht hellerer Kreis als Buehnenlicht (dezent, kein Verlauf im UI-Sinn).
+    # Soft, slightly lighter circle as stage light (subtle, not a UI-style gradient).
     dx = x - 1024
     dy = y - 900
     if dx * dx + dy * dy < 760 * 760:
         color = blend(color, RAISED, 0.55)
 
-    # Fuenf angedeutete Notenlinien.
+    # Five suggested staff lines.
     for staff_y in (930, 1030, 1130, 1230, 1330):
         if 170 <= x <= 1878 and staff_y - 5 <= y <= staff_y + 5:
             color = blend(color, PAPER, 0.14)
 
-    # Kleine Taktstriche auf den Notenlinien.
+    # Small bar lines on the staff lines.
     for bar_x in (470, 790):
         if bar_x - 5 <= x <= bar_x + 5 and 900 <= y <= 1360:
             color = blend(color, PAPER, 0.16)
 
-    # Helle Horizontlinie (Notenzeile), auf der der Punkt landet.
+    # Light horizon line (staff line) on which the dot lands.
     if rounded_rect_hit(x, y, 160, 1482, 1888, 1512, 15):
         color = PAPER
 
-    # Kupferner Taktstrich am Zielpunkt.
+    # Copper bar line at the target.
     if rounded_rect_hit(x, y, 1600, 860, 1644, 1660, 22):
         color = COPPER
 
-    # Kleines Probenzeichen-Kaestchen ueber dem Taktstrich (ohne Text).
+    # Small rehearsal-mark box above the bar line (without text).
     if rounded_rect_hit(x, y, 1500, 700, 1744, 816, 34):
         color = COPPER
     if rounded_rect_hit(x, y, 1530, 730, 1714, 786, 16):
         color = BG
 
-    # Der kupferne Punkt, dessen unterer Rand die Linie beruehrt.
+    # The copper dot whose bottom edge touches the line.
     cx, cy, radius = 1150, 1352, 146
     ddx = x - cx
     ddy = y - cy
     if ddx * ddx + ddy * ddy <= radius * radius:
         color = COPPER
-        # Kleiner dunkler Kern als Landemarke (bleibt bei 60 px lesbar).
+        # Small dark core as a landing mark (stays readable at 60 px).
         if ddx * ddx + ddy * ddy <= 34 * 34:
             color = BG
 
@@ -111,7 +111,7 @@ def write_png(path: Path, rows):
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
 
     png = b"\x89PNG\r\n\x1a\n"
-    # Farbe ohne Alpha-Kanal (RGB, Farbtyp 2) – App-Icons duerfen nicht transparent sein.
+    # Color without an alpha channel (RGB, color type 2) – app icons must not be transparent.
     png += chunk(b"IHDR", struct.pack(">IIBBBBB", OUT, OUT, 8, 2, 0, 0, 0))
     png += chunk(b"IDAT", zlib.compress(raw, 9))
     png += chunk(b"IEND", b"")
@@ -125,7 +125,7 @@ def main():
     out = out_dir / "AppIcon-1024.png"
     rows = build_rows()
     write_png(out, rows)
-    print(f"geschrieben: {out} ({out.stat().st_size} Bytes)")
+    print(f"written: {out} ({out.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

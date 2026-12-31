@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Synthesize the two original demo tracks for NYM (NewYearMusic).
 
-Outputs 16-bit stereo WAV files to web/public/demo/. Convert them to MP3 with
-ffmpeg afterwards (see README). No samples, no third-party recordings.
+Outputs 16-bit stereo WAV files to ios/NewYearMusic/Resources/Demo/. Convert
+them to MP3 with ffmpeg afterwards (see README). No samples, no third-party
+recordings.
 """
 from __future__ import annotations
 

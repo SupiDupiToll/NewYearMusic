@@ -8,20 +8,20 @@ enum CueMode: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .single: return "Ein Song"
+        case .single: return "Single song"
         case .pair: return "Intro + Outro"
         }
     }
 
     var shortLabel: String {
         switch self {
-        case .single: return "Zieltreffer"
+        case .single: return "Target hit"
         case .pair: return "Intro + Outro"
         }
     }
 }
 
-/// Der fachliche Kern eines Cues. Die Zielzeit liegt separat in `Cue.targetAt`.
+/// The functional core of a cue. The target time is stored separately in `Cue.targetAt`.
 enum CueTiming: Codable, Hashable {
     case single(trackId: UUID, markSeconds: TimeInterval)
     case pair(introTrackId: UUID, outroTrackId: UUID)
@@ -69,7 +69,7 @@ struct Cue: Identifiable, Codable, Hashable {
         timing.mode
     }
 
-    /// Alle Track-IDs, die dieser Cue verwendet.
+    /// All track IDs used by this cue.
     var trackIDs: [UUID] {
         switch timing {
         case .single(let trackId, _):

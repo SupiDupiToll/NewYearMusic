@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Erzeugt deterministisch das Xcode-Projekt `NewYearMusic.xcodeproj`.
+"""Deterministically generates the Xcode project `NewYearMusic.xcodeproj`.
 
-Ruby/xcodeproj ist in dieser Umgebung nicht verfuegbar; daher wird die
-project.pbxproj direkt geschrieben. Alle Objekt-IDs sind aus dem Pfad
-abgeleitete 24-stellige Hex-Werte. Das Skript ist idempotent.
+Ruby/xcodeproj is not available in this environment; therefore project.pbxproj
+is written directly. All object IDs are 24-character hex values derived from
+the path. The script is idempotent.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ BUNDLE_ID = "de.newyearmusic.app"
 DEPLOYMENT_TARGET = "17.0"
 SWIFT_VERSION = "5.0"
 
-# Alle Quellen und Ressourcen relativ zu ios/.
+# All sources and resources relative to ios/.
 APP_SOURCES = [
     "NewYearMusic/NewYearMusicApp.swift",
     "NewYearMusic/Models/Track.swift",
@@ -32,6 +32,7 @@ APP_SOURCES = [
     "NewYearMusic/Design/Theme.swift",
     "NewYearMusic/Views/RootView.swift",
     "NewYearMusic/Views/StageView.swift",
+    "NewYearMusic/Views/ShowcaseView.swift",
     "NewYearMusic/Views/CueEditorView.swift",
     "NewYearMusic/Views/TrackPickerView.swift",
     "NewYearMusic/Views/WaveformPicker.swift",
@@ -56,7 +57,7 @@ def oid(key: str) -> str:
 
 
 def q(value: str) -> str:
-    """Quotet einen pbxproj-String bei Bedarf."""
+    """Quotes a pbxproj string when needed."""
     if re.fullmatch(r"[A-Za-z0-9_./]+", value):
         return value
     escaped = value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
@@ -90,7 +91,7 @@ def file_type(path: str) -> str:
 def build() -> None:
     missing = [p for p in APP_SOURCES + APP_RESOURCES + APP_SUPPORT_FILES + TEST_SOURCES if not (ROOT / p).exists()]
     if missing:
-        raise SystemExit("Fehlende Dateien:\n  " + "\n  ".join(missing))
+        raise SystemExit("Missing files:\n  " + "\n  ".join(missing))
 
     ids = {
         "project": oid("PBXProject"),
@@ -124,7 +125,7 @@ def build() -> None:
     file_refs: list[str] = []
     build_files: list[str] = []
 
-    # Dateireferenzen
+    # File references
     app_source_refs = []
     for path in APP_SOURCES:
         fid = oid("fileref:" + path)
@@ -184,7 +185,7 @@ def build() -> None:
         build_files.append(make_build_file(fid, name, "Sources"))
         test_source_build.append(f"\t\t\t\t{bid} /* {name} in Sources */,")
 
-    # Gruppen
+    # Groups
     app_group_children = []
     for fid, path in app_source_refs:
         app_group_children.append(f"\t\t\t\t{fid} /* {Path(path).name} */,")
@@ -231,7 +232,7 @@ def build() -> None:
 \t\t}};""",
     ]
 
-    # Build-Phasen
+    # Build phases
     phases = [
         f"""\t\t{ids['app_sources_phase']} /* Sources */ = {{
 \t\t\tisa = PBXSourcesBuildPhase;
@@ -351,10 +352,9 @@ def build() -> None:
 \t\t\t}};
 \t\t\tbuildConfigurationList = {ids['project_config_list']} /* Build configuration list for PBXProject "{PROJECT_NAME}" */;
 \t\t\tcompatibilityVersion = "Xcode 14.0";
-\t\t\tdevelopmentRegion = de;
+\t\t\tdevelopmentRegion = en;
 \t\t\thasScannedForEncodings = 0;
 \t\t\tknownRegions = (
-\t\t\t\tde,
 \t\t\t\ten,
 \t\t\t\tBase,
 \t\t\t);
@@ -368,7 +368,7 @@ def build() -> None:
 \t\t\t);
 \t\t}};"""
 
-    # Build-Einstellungen
+    # Build settings
     project_common = {
         "ALWAYS_SEARCH_USER_PATHS": "NO",
         "CLANG_ANALYZER_NONNULL": "YES",
@@ -670,7 +670,7 @@ def build() -> None:
 """
     (proj_dir / "xcshareddata" / "xcschemes" / f"{PROJECT_NAME}.xcscheme").write_text(scheme, encoding="utf-8")
 
-    # Manifest der IDs fuer die statische Pruefung
+    # Manifest of IDs for static validation
     manifest = {
         "app_target": ids["app_target"],
         "test_target": ids["test_target"],
@@ -678,9 +678,9 @@ def build() -> None:
         "test_product": ids["test_product"],
         "files": APP_SOURCES + APP_RESOURCES + APP_SUPPORT_FILES + TEST_SOURCES,
     }
-    print("Xcode-Projekt geschrieben:", proj_dir)
-    print("App-Target-ID:", manifest["app_target"], "| Test-Target-ID:", manifest["test_target"])
-    print("Dateien:", len(manifest["files"]))
+    print("Xcode project written:", proj_dir)
+    print("App target ID:", manifest["app_target"], "| Test target ID:", manifest["test_target"])
+    print("Files:", len(manifest["files"]))
 
 
 if __name__ == "__main__":

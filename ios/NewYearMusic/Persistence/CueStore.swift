@@ -9,16 +9,16 @@ enum CueStoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .trackInUse(let detail):
-            return "Der Song wird noch verwendet: \(detail). Lösche oder ändere zuerst diese Cues."
+            return "This song is still in use: \(detail). Delete or edit those cues first."
         case .demoAudioMissing:
-            return "Die Demo-Musik fehlt im App-Bundle. Bitte installiere die App neu."
+            return "The demo music is missing from the app bundle. Reinstall the app."
         case .missingTrack:
-            return "Der Song ist nicht mehr in der Bibliothek."
+            return "The song is no longer in the library."
         }
     }
 }
 
-/// Hält Songs und Cues im Speicher und schreibt sie atomar als JSON in
+/// Keeps songs and cues in memory and writes them atomically as JSON to
 /// `Application Support/NewYearMusic/state.json`.
 @MainActor
 @Observable
@@ -59,14 +59,14 @@ final class CueStore {
             try fileManager.createDirectory(at: root, withIntermediateDirectories: true)
             try fileManager.createDirectory(at: audioDirectory, withIntermediateDirectories: true)
         } catch {
-            loadError = "Der Speicherordner konnte nicht angelegt werden. (\(error.localizedDescription))"
+            loadError = "The storage folder could not be created. (\(error.localizedDescription))"
             loadFailed = true
             return
         }
         load()
     }
 
-    // MARK: - Abgeleitete Werte
+    // MARK: - Derived values
 
     var activeCue: Cue? {
         guard let activeCueID else { return nil }
@@ -86,10 +86,10 @@ final class CueStore {
     }
 
     func trackTitle(for id: UUID) -> String {
-        track(id: id)?.title ?? "Unbekannter Song"
+        track(id: id)?.title ?? "Unknown song"
     }
 
-    /// Titel aller Cues, die diesen Song verwenden.
+    /// Titles of all cues that use this song.
     func cuesUsing(trackID: UUID) -> [Cue] {
         cues.filter { $0.trackIDs.contains(trackID) }
     }
@@ -99,7 +99,7 @@ final class CueStore {
         return names.joined(separator: ", ")
     }
 
-    // MARK: - Laden / Speichern
+    // MARK: - Load / save
 
     private func load() {
         let fileManager = FileManager.default
@@ -124,7 +124,7 @@ final class CueStore {
             cues = []
             activeCueID = nil
             loadFailed = true
-            loadError = "Gespeicherte Daten konnten nicht gelesen werden. Die Datei bleibt erhalten, bis du einen Cue speicherst oder einen Song importierst. (\(error.localizedDescription))"
+            loadError = "Saved data could not be read. The file is kept until you save a cue or import a song. (\(error.localizedDescription))"
         }
     }
 
@@ -142,15 +142,15 @@ final class CueStore {
             loadFailed = false
             return true
         } catch {
-            storageError = "Speichern fehlgeschlagen: \(error.localizedDescription)"
+            storageError = "Saving failed: \(error.localizedDescription)"
             return false
         }
     }
 
-    // MARK: - Cue-Aktionen
+    // MARK: - Cue actions
 
-    /// Speichert einen neuen Cue oder aktualisiert den Cue mit `id`.
-    /// Der gespeicherte Cue wird aktiv; eine laufende Wiedergabe wird gestoppt.
+    /// Saves a new cue or updates the cue with `id`.
+    /// The saved cue becomes active; any running playback is stopped.
     @discardableResult
     func saveCue(
         id: UUID?,
@@ -227,7 +227,7 @@ final class CueStore {
         let now = Date()
         let copy = Cue(
             id: UUID(),
-            title: "\(cue.title) – Kopie",
+            title: "\(cue.title) – Copy",
             timing: cue.timing,
             targetAt: cue.targetAt,
             timeZoneIdentifier: cue.timeZoneIdentifier,
@@ -241,9 +241,8 @@ final class CueStore {
 
     // MARK: - Demo
 
-    /// Legt den Demo-Cue (Intro + Outro) an. Das Ziel liegt rund 40 Sekunden in
-    /// der Zukunft, auf eine volle Sekunde gerundet. Bereits importierte Demo-Songs
-    /// werden wiederverwendet.
+    /// Creates the demo cue (Intro + Outro). The target lies about 40 seconds in
+    /// the future, rounded to a full second. Already imported demo songs are reused.
     @discardableResult
     func addDemoCue(now: Date = Date()) throws -> Cue {
         let intro = try demoTrack(
@@ -260,7 +259,7 @@ final class CueStore {
         let target = Date(timeIntervalSince1970: targetSeconds)
         let timing = CueTiming.pair(introTrackId: intro.id, outroTrackId: outro.id)
         let cue = Cue(
-            title: "Demo: Mitternacht",
+            title: "Demo: Midnight",
             timing: timing,
             targetAt: target,
             timeZoneIdentifier: TimeZone.current.identifier
@@ -285,9 +284,9 @@ final class CueStore {
         return try importTrack(from: url, isDemo: true, titleOverride: preferredTitle)
     }
 
-    // MARK: - Song-Import und -Löschen
+    // MARK: - Song import and deletion
 
-    /// Importiert eine Audiodatei (max. 50 MB / 20 min) in den App-Ordner.
+    /// Imports an audio file (max. 50 MB / 20 min) into the app folder.
     @discardableResult
     func importTrack(from url: URL, isDemo: Bool = false, titleOverride: String? = nil) throws -> Track {
         let didAccess = url.startAccessingSecurityScopedResource()
@@ -322,7 +321,7 @@ final class CueStore {
         return track
     }
 
-    /// Löscht einen Song nur, wenn ihn kein Cue verwendet.
+    /// Deletes a song only if no cue uses it.
     func deleteTrack(_ track: Track) throws {
         let using = cuesUsing(trackID: track.id)
         if !using.isEmpty {

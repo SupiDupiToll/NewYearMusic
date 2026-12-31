@@ -1,7 +1,7 @@
 import Foundation
 
-/// Ein importierter Song. Die Audiodatei liegt unter `relativeAudioPath`
-/// im App-Ordner; `peaks` enthält 240 auf 0…1 normierte Wellenformwerte.
+/// An imported song. The audio file lives under `relativeAudioPath`
+/// in the app folder; `peaks` holds 240 waveform values normalized to 0…1.
 struct Track: Identifiable, Codable, Hashable {
     var id: UUID
     var title: String

@@ -9,7 +9,7 @@ function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
-      reject(new Error('Dieser Browser stellt keinen lokalen Speicher (IndexedDB) bereit.'));
+      reject(new Error('This browser does not provide local storage (IndexedDB).'));
       return;
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -24,8 +24,8 @@ function openDb(): Promise<IDBDatabase> {
       db.onversionchange = () => db.close();
       resolve(db);
     };
-    request.onerror = () => reject(request.error ?? new Error('Lokaler Speicher konnte nicht geöffnet werden.'));
-    request.onblocked = () => reject(new Error('Der lokale Speicher ist von einem anderen Tab blockiert. Schließe andere Tabs der App.'));
+    request.onerror = () => reject(request.error ?? new Error('Local storage could not be opened.'));
+    request.onblocked = () => reject(new Error('Local storage is blocked by another tab. Close the other tabs of this app.'));
   });
   dbPromise.catch(() => {
     dbPromise = null;
@@ -36,15 +36,15 @@ function openDb(): Promise<IDBDatabase> {
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('Speicherzugriff fehlgeschlagen.'));
+    request.onerror = () => reject(request.error ?? new Error('Storage access failed.'));
   });
 }
 
 function transactionDone(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('Speichern fehlgeschlagen.'));
-    tx.onabort = () => reject(tx.error ?? new Error('Speichern wurde abgebrochen.'));
+    tx.onerror = () => reject(tx.error ?? new Error('Saving failed.'));
+    tx.onabort = () => reject(tx.error ?? new Error('Saving was aborted.'));
   });
 }
 

@@ -1,4 +1,4 @@
-/** Formatierung und Zeitzonen-Helfer (de-DE, ohne externe Bibliothek). */
+/** Formatting and time zone helpers (en-GB, no external library). */
 
 export type QuickTargetKind = 'in1' | 'in5' | 'nextHour' | 'midnight';
 
@@ -11,10 +11,12 @@ interface ZonedParts {
   second: number;
 }
 
+const LOCALE = 'en-GB';
+
 function safeTimeZone(timeZone: string | undefined): string | undefined {
   if (!timeZone) return undefined;
   try {
-    new Intl.DateTimeFormat('de-DE', { timeZone }).format(0);
+    new Intl.DateTimeFormat(LOCALE, { timeZone }).format(0);
     return timeZone;
   } catch {
     return undefined;
@@ -47,7 +49,7 @@ function zonedNumericParts(epochMs: number, timeZone: string): ZonedParts {
   };
 }
 
-/** Offset der Zeitzone gegenüber UTC in Millisekunden zum Zeitpunkt `epochMs`. */
+/** Offset of the time zone from UTC in milliseconds at `epochMs`. */
 export function timeZoneOffsetMs(epochMs: number, timeZone: string): number {
   const p = zonedNumericParts(epochMs, timeZone);
   const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
@@ -63,7 +65,7 @@ function dateStamp(year: number, month: number, day: number): string {
   return `${String(year).padStart(4, '0')}-${pad2(month)}-${pad2(day)}`;
 }
 
-/** Epoch ms → Datum/Uhrzeit-Bestandteile in einer IANA-Zeitzone. */
+/** Epoch ms → date/time parts in an IANA time zone. */
 export function epochToZonedParts(epochMs: number, timeZone: string): {
   date: string;
   time: string;
@@ -79,8 +81,8 @@ export function epochToZonedParts(epochMs: number, timeZone: string): {
 }
 
 /**
- * Wandelt lokale Datum-/Uhrzeitfelder (YYYY-MM-DD, HH:MM[:SS]) in einer
- * IANA-Zeitzone in UTC-Epoch-Millisekunden um. Berücksichtigt Sommerzeit.
+ * Converts local date/time fields (YYYY-MM-DD, HH:MM[:SS]) in an IANA time
+ * zone to UTC epoch milliseconds. Handles daylight saving time.
  */
 export function zonedDateTimeToEpoch(date: string, time: string, timeZone: string): number {
   const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
@@ -106,10 +108,10 @@ export function zonedDateTimeToEpoch(date: string, time: string, timeZone: strin
 }
 
 function formatterFor(timeZone: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  return new Intl.DateTimeFormat('de-DE', { ...options, timeZone: safeTimeZone(timeZone) });
+  return new Intl.DateTimeFormat(LOCALE, { ...options, timeZone: safeTimeZone(timeZone) });
 }
 
-/** z. B. „Do., 31. Dezember 2026“. */
+/** For example: "Fri, 1 January 2027". */
 export function formatTargetDate(epochMs: number, timeZone: string): string {
   return formatterFor(timeZone, {
     weekday: 'short',
@@ -119,7 +121,7 @@ export function formatTargetDate(epochMs: number, timeZone: string): string {
   }).format(new Date(epochMs));
 }
 
-/** z. B. „31.12.2026, 00:00“. */
+/** For example: "01/01/2027, 00:00". */
 export function formatCompactDateTime(epochMs: number, timeZone: string): string {
   return formatterFor(timeZone, {
     day: '2-digit',
@@ -131,7 +133,7 @@ export function formatCompactDateTime(epochMs: number, timeZone: string): string
   }).format(new Date(epochMs));
 }
 
-/** z. B. „Do., 31.12., 00:00:00“. */
+/** For example: "Thu 31/12, 00:00". */
 export function formatLibraryDate(epochMs: number, timeZone: string): string {
   return formatterFor(timeZone, {
     weekday: 'short',
@@ -143,7 +145,7 @@ export function formatLibraryDate(epochMs: number, timeZone: string): string {
   }).format(new Date(epochMs));
 }
 
-/** „23:58:10“ oder mit `seconds=false` „23:58“. */
+/** "23:58:10", or "23:58" with `seconds=false`. */
 export function formatClock(epochMs: number, timeZone: string, seconds = true): string {
   return formatterFor(timeZone, {
     hour: '2-digit',
@@ -153,7 +155,7 @@ export function formatClock(epochMs: number, timeZone: string, seconds = true): 
   }).format(new Date(epochMs));
 }
 
-/** Live-Uhr im Kopf: „Mi, 30. Dez. · 20:14:07“. */
+/** Live clock in the header: "Wed 30 Dec, 20:14:07". */
 export function formatLiveClock(epochMs: number, timeZone: string): string {
   return formatterFor(timeZone, {
     weekday: 'short',
@@ -166,7 +168,7 @@ export function formatLiveClock(epochMs: number, timeZone: string): string {
   }).format(new Date(epochMs));
 }
 
-/** Audiodauer als m:ss bzw. h:mm:ss. */
+/** Audio duration as m:ss or h:mm:ss. */
 export function formatDuration(totalSeconds: number): string {
   const safe = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds + 1e-6)) : 0;
   const hours = Math.floor(safe / 3600);
@@ -176,7 +178,7 @@ export function formatDuration(totalSeconds: number): string {
   return `${minutes}:${pad2(seconds)}`;
 }
 
-/** Zielmarke mit Zehntelsekunde: „1:42,5“. */
+/** Target mark with one decimal: "1:42.5". */
 export function formatPrecise(seconds: number): string {
   const safe = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
   const whole = Math.floor(safe + 1e-6);
@@ -185,26 +187,26 @@ export function formatPrecise(seconds: number): string {
   const minutes = Math.floor((whole % 3600) / 60);
   const secs = whole % 60;
   const base = hours > 0 ? `${hours}:${pad2(minutes)}:${pad2(secs)}` : `${minutes}:${pad2(secs)}`;
-  return `${base},${Math.min(9, tenths)}`;
+  return `${base}.${Math.min(9, tenths)}`;
 }
 
-/** Menschliche Dauer für Hinweise: „2 Min. 14 Sek.“, „1 Std. 5 Min.“, „3 Tage 4 Std.“. */
+/** Human-readable duration for hints: "2 min 14 sec", "1 hr 5 min", "3 days 4 hr". */
 export function formatDelta(ms: number): string {
   const total = Math.max(0, Math.round(Math.abs(ms) / 1000));
-  if (total < 1) return '0 Sek.';
+  if (total < 1) return '0 sec';
   const days = Math.floor(total / 86400);
   const hours = Math.floor((total % 86400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = total % 60;
   const parts: string[] = [];
-  if (days > 0) parts.push(`${days} ${days === 1 ? 'Tag' : 'Tage'}`);
-  if (hours > 0) parts.push(`${hours} Std.`);
-  if (minutes > 0 && days === 0) parts.push(`${minutes} Min.`);
-  if (seconds > 0 && hours === 0 && days === 0) parts.push(`${seconds} Sek.`);
-  return parts.join(' ') || '0 Sek.';
+  if (days > 0) parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
+  if (hours > 0) parts.push(`${hours} hr`);
+  if (minutes > 0 && days === 0) parts.push(`${minutes} min`);
+  if (seconds > 0 && hours === 0 && days === 0) parts.push(`${seconds} sec`);
+  return parts.join(' ') || '0 sec';
 }
 
-/** Kurzer Countdown-Text für Hinweise (ohne Tage): „00:42“. */
+/** Short countdown text for hints (no days): "00:42". */
 export function formatWaitClock(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const minutes = Math.floor(total / 60);
@@ -213,13 +215,13 @@ export function formatWaitClock(ms: number): string {
 }
 
 export const QUICK_LABEL: Record<QuickTargetKind, string> = {
-  in1: 'In 1 Minute',
-  in5: 'In 5 Minuten',
-  nextHour: 'Nächste Stunde',
-  midnight: 'Mitternacht',
+  in1: 'In 1 minute',
+  in5: 'In 5 minutes',
+  nextHour: 'Next hour',
+  midnight: 'Midnight',
 };
 
-/** Berechnet einen Schnellwahl-Zielzeitpunkt relativ zu `nowMs` in der Zeitzone. */
+/** Calculates a quick target time relative to `nowMs` in the given time zone. */
 export function quickTarget(kind: QuickTargetKind, nowMs: number, timeZone: string): number {
   if (kind === 'in1') return Math.ceil((nowMs + 60_000) / 1000) * 1000;
   if (kind === 'in5') return Math.ceil((nowMs + 5 * 60_000) / 1000) * 1000;
@@ -240,18 +242,18 @@ export function quickTarget(kind: QuickTargetKind, nowMs: number, timeZone: stri
     return nextHour;
   }
 
-  // Mitternacht: Beginn des nächsten Kalendertags in der Zeitzone.
+  // Midnight: start of the next calendar day in the time zone.
   const nextDay = new Date(Date.UTC(p.year, p.month - 1, p.day + 1));
   const nextDate = dateStamp(nextDay.getUTCFullYear(), nextDay.getUTCMonth() + 1, nextDay.getUTCDate());
   return zonedDateTimeToEpoch(nextDate, '00:00:00', tz);
 }
 
-/** Ziel in 40 s, auf ganze Sekunde aufgerundet (Demo-Cue; das 24-s-Intro startet nach ~16 s). */
+/** Target in 40 seconds, rounded up to a whole second (demo cue; the 24 s intro starts after ~16 s). */
 export function demoTarget(nowMs: number): number {
   return Math.ceil((nowMs + 40_000) / 1000) * 1000;
 }
 
-/** Kurze Zeitzonen-Kennung, z. B. „Europe/Berlin“. */
+/** Short time zone identifier, e.g. "Europe/Berlin". */
 export function localTimeZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -260,7 +262,7 @@ export function localTimeZone(): string {
   }
 }
 
-/** „Europe/Berlin“ → „Berlin“ für dezente Anzeige. */
+/** "Europe/Berlin" → "Berlin" for a subtle label. */
 export function shortTimeZoneName(timeZone: string): string {
   const last = timeZone.split('/').pop() ?? timeZone;
   return last.replace(/_/g, ' ');

@@ -1,9 +1,9 @@
 import SwiftUI
 
-// MARK: - Aufgelöster Bühnenzustand
+// MARK: - Resolved stage state
 
-/// Fasst Engine-Status, aktiven Cue und Wanduhr zu einem darstellbaren Zustand zusammen.
-private struct StageMode {
+/// Combines engine status, active cue and wall clock into a presentable state.
+struct StageMode {
     enum Kind: Equatable {
         case empty
         case invalid
@@ -87,7 +87,9 @@ private struct SongLine {
 
 struct StageView: View {
     @Environment(CueStore.self) private var store
+    @Environment(PlaybackEngine.self) private var engine
     @Binding var editorContext: CueEditorContext?
+    @State private var showShowcase = false
 
     var body: some View {
         NavigationStack {
@@ -102,34 +104,48 @@ struct StageView: View {
                 }
                 .background(Color(.systemGroupedBackground))
             }
-            .navigationTitle("Bühne")
+            .navigationTitle("Stage")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if store.activeCue != nil {
+                        Button {
+                            showShowcase = true
+                        } label: {
+                            Label("Showcase", systemImage: "arrow.up.left.and.arrow.down.right")
+                        }
+                    }
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if let cue = store.activeCue {
                         Button {
                             editorContext = CueEditorContext(cue: cue)
                         } label: {
-                            Label("Cue bearbeiten", systemImage: "slider.horizontal.3")
+                            Label("Edit cue", systemImage: "slider.horizontal.3")
                         }
                         Button {
                             editorContext = CueEditorContext(cue: nil)
                         } label: {
-                            Label("Neuer Cue", systemImage: "plus")
+                            Label("New cue", systemImage: "plus")
                         }
                     } else {
                         Button {
                             editorContext = CueEditorContext(cue: nil)
                         } label: {
-                            Label("Neuer Cue", systemImage: "plus")
+                            Label("New cue", systemImage: "plus")
                         }
                     }
                 }
+            }
+            .fullScreenCover(isPresented: $showShowcase) {
+                ShowcaseView()
+                    .environment(store)
+                    .environment(engine)
             }
         }
     }
 }
 
-// MARK: - Bildschirminhalt
+// MARK: - Screen content
 
 private struct StageScreen: View {
     let now: Date
@@ -149,7 +165,7 @@ private struct StageScreen: View {
             StageCard(mode: mode, now: now, openEditor: openEditor)
 
             if let plan = mode.plan, let cue = mode.cue {
-                AblaufPanel(mode: mode, plan: plan, cue: cue, now: now)
+                FlowPanel(mode: mode, plan: plan, cue: cue, now: now)
             }
 
             if mode.kind == .empty {
@@ -159,7 +175,7 @@ private struct StageScreen: View {
     }
 }
 
-// MARK: - Bühnenkarte
+// MARK: - Stage card
 
 private struct StageCard: View {
     let mode: StageMode
@@ -189,7 +205,7 @@ private struct StageCard: View {
         )
     }
 
-    // MARK: Kopfzeile
+    // MARK: Header
 
     @ViewBuilder
     private var header: some View {
@@ -209,7 +225,7 @@ private struct StageCard: View {
                 }
                 .foregroundStyle(Color.stageMuted)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("Zielzeit: \(CueFormat.longDate(cue.targetAt, timeZone: cue.timeZone)), \(CueFormat.shortTimeString(cue.targetAt, timeZone: cue.timeZone)) Uhr")
+                .accessibilityLabel("Target time: \(CueFormat.longDate(cue.targetAt, timeZone: cue.timeZone)), \(CueFormat.shortTimeString(cue.targetAt, timeZone: cue.timeZone))")
             }
         }
     }
@@ -220,29 +236,29 @@ private struct StageCard: View {
         case .empty:
             EmptyView()
         case .invalid:
-            StageChip(text: "Unvollständig", systemImage: "exclamationmark.triangle.fill", tone: .done)
+            StageChip(text: "Incomplete", systemImage: "exclamationmark.triangle.fill", tone: .done)
         case .ready:
-            StageChip(text: "Bereit", systemImage: "clock", tone: .neutral)
+            StageChip(text: "Ready", systemImage: "clock", tone: .neutral)
         case .armed:
-            StageChip(text: "Scharf", systemImage: "bolt.fill", tone: .armed)
+            StageChip(text: "Armed", systemImage: "bolt.fill", tone: .armed)
         case .playing:
             if let plan = mode.plan, now >= plan.targetAt {
-                StageChip(text: "Zielpunkt erreicht", systemImage: "checkmark.seal.fill", tone: .live)
+                StageChip(text: "Target reached", systemImage: "checkmark.seal.fill", tone: .live)
             } else {
-                StageChip(text: "Läuft", systemImage: "waveform", tone: .armed)
+                StageChip(text: "Running", systemImage: "waveform", tone: .armed)
             }
         case .freePlay:
-            StageChip(text: "Freie Wiedergabe", systemImage: "play.circle.fill", tone: .neutral)
+            StageChip(text: "Free play", systemImage: "play.circle.fill", tone: .neutral)
         case .interrupted:
-            StageChip(text: "Unterbrochen", systemImage: "pause.circle.fill", tone: .neutral)
+            StageChip(text: "Interrupted", systemImage: "pause.circle.fill", tone: .neutral)
         case .late:
-            StageChip(text: "Zielpunkt vorbei", systemImage: "exclamationmark.circle.fill", tone: .neutral)
+            StageChip(text: "Target missed", systemImage: "exclamationmark.circle.fill", tone: .neutral)
         case .finished:
-            StageChip(text: "Beendet", systemImage: "flag.checkered", tone: .done)
+            StageChip(text: "Finished", systemImage: "flag.checkered", tone: .done)
         }
     }
 
-    // MARK: Inhalt nach Zustand
+    // MARK: Content by state
 
     @ViewBuilder
     private var content: some View {
@@ -260,13 +276,13 @@ private struct StageCard: View {
 
     private var emptyContent: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Dein Moment. Auf die Sekunde.")
+            Text("Your moment. To the second.")
                 .font(.system(size: 34, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.stagePaper)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Lege einen Song und den Zeitpunkt fest. NYM startet so, dass die Zielmarke genau dann erklingt – oder das Intro genau zum Zielpunkt endet und das Outro im selben Moment beginnt.")
+            Text("Pick a song and the target time. NYM starts so the target mark plays at exactly that moment – or the intro ends right at the target and the outro starts at the same instant.")
                 .font(.body)
                 .foregroundStyle(Color.stageMuted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -279,34 +295,34 @@ private struct StageCard: View {
                 StageInlineNote(text: localError, systemImage: "exclamationmark.triangle.fill", tint: .copper)
             }
 
-            StageActionButton(title: "Ersten Cue anlegen", systemImage: "plus", kind: .primary) {
+            StageActionButton(title: "Create first cue", systemImage: "plus", kind: .primary) {
                 localError = nil
                 openEditor(CueEditorContext(cue: nil))
             }
 
-            StageActionButton(title: "Beispiel-Cue laden", systemImage: "sparkles", kind: .secondary) {
+            StageActionButton(title: "Load demo cue", systemImage: "sparkles", kind: .secondary) {
                 loadDemo()
             }
 
-            StageHint(systemImage: "lock", text: "Alles bleibt auf diesem Gerät: Songs, Cues und Einstellungen.")
+            StageHint(systemImage: "lock", text: "Everything stays on this device: songs, cues and settings.")
         }
     }
 
     private func invalidContent() -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Dieser Cue ist unvollständig.")
+            Text("This cue is incomplete.")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(Color.stagePaper)
-            Text(mode.invalidMessage ?? "Ein Song oder eine Zeitangabe fehlt.")
+            Text(mode.invalidMessage ?? "A song or time is missing.")
                 .font(.body)
                 .foregroundStyle(Color.stageMuted)
                 .fixedSize(horizontal: false, vertical: true)
             if let cue = mode.cue {
-                StageActionButton(title: "Cue bearbeiten", systemImage: "slider.horizontal.3", kind: .primary) {
+                StageActionButton(title: "Edit cue", systemImage: "slider.horizontal.3", kind: .primary) {
                     openEditor(CueEditorContext(cue: cue))
                 }
             }
-            StageActionButton(title: "Neuen Cue anlegen", systemImage: "plus", kind: .secondary) {
+            StageActionButton(title: "Create new cue", systemImage: "plus", kind: .secondary) {
                 openEditor(CueEditorContext(cue: nil))
             }
         }
@@ -340,7 +356,7 @@ private struct StageCard: View {
         }
     }
 
-    // MARK: Große Anzeige
+    // MARK: Large readout
 
     @ViewBuilder
     private func readout(plan: CuePlan) -> some View {
@@ -351,61 +367,61 @@ private struct StageCard: View {
             let caption: String = {
                 if mode.kind == .armed {
                     let untilStart = max(0, plan.startAt.timeIntervalSince(now))
-                    return "bis zum Zielpunkt · Start in \(CueFormat.clock(untilStart))"
+                    return "until target · starts in \(CueFormat.clock(untilStart))"
                 }
                 if mode.kind == .interrupted {
-                    return "bis zum Zielpunkt · Wiedergabe unterbrochen"
+                    return "until target · playback interrupted"
                 }
-                return "bis zum Zielpunkt"
+                return "until target"
             }()
             StageReadout(
                 text: parts.mainText,
                 caption: caption,
                 tint: .stagePaper,
-                accessibilityText: "Noch \(parts.accessibleText) bis zum Zielpunkt."
+                accessibilityText: "\(parts.accessibleText) until target."
             )
 
         case .playing:
             if now >= plan.targetAt {
                 StageReadout(
                     text: "00:00:00",
-                    caption: "Zielpunkt erreicht",
+                    caption: "Target reached",
                     tint: .copper,
-                    accessibilityText: "Zielpunkt erreicht."
+                    accessibilityText: "Target reached."
                 )
             } else {
                 let parts = CueFormat.countdownParts(remaining: max(0, plan.targetAt.timeIntervalSince(now)))
                 StageReadout(
                     text: parts.mainText,
-                    caption: "bis zum Zielpunkt",
+                    caption: "until target",
                     tint: .stagePaper,
-                    accessibilityText: "Noch \(parts.accessibleText) bis zum Zielpunkt."
+                    accessibilityText: "\(parts.accessibleText) until target."
                 )
             }
 
         case .freePlay:
             StageReadout(
-                text: "Freie Wiedergabe",
-                caption: "Nicht mehr an den Zielpunkt gekoppelt",
+                text: "Free play",
+                caption: "No longer tied to the target",
                 tint: .stagePaper,
-                accessibilityText: "Freie Wiedergabe nach dem Zielpunkt."
+                accessibilityText: "Free play after the target."
             )
 
         case .late:
             let parts = CueFormat.countdownParts(remaining: mode.missedBy)
             StageReadout(
                 text: "+\(parts.mainText)",
-                caption: "seit dem Zielpunkt",
+                caption: "since target",
                 tint: .stagePaper,
-                accessibilityText: "Der Zielpunkt war vor \(parts.accessibleText)."
+                accessibilityText: "The target passed \(parts.accessibleText) ago."
             )
 
         case .finished:
             StageReadout(
                 text: "00:00:00",
-                caption: "Cue beendet",
+                caption: "Cue finished",
                 tint: .stagePaper.opacity(0.82),
-                accessibilityText: "Cue beendet."
+                accessibilityText: "Cue finished."
             )
 
         case .empty, .invalid:
@@ -413,11 +429,11 @@ private struct StageCard: View {
         }
     }
 
-    // MARK: Songzeile
+    // MARK: Song line
 
     private func title(for plan: CuePlan, role: CueRole) -> String {
-        guard let id = plan.trackID(for: role) else { return "Unbekannter Song" }
-        return store.track(id: id)?.title ?? "Unbekannter Song"
+        guard let id = plan.trackID(for: role) else { return "Unknown song" }
+        return store.track(id: id)?.title ?? "Unknown song"
     }
 
     private func songLine(plan: CuePlan, cue: Cue) -> SongLine? {
@@ -431,12 +447,12 @@ private struct StageCard: View {
             let detail: String
             switch plan.kind {
             case .single(_, let markSeconds, _):
-                detail = "Zielmarke bei \(CueFormat.clock(markSeconds)) · Song endet um \(CueFormat.timeString(plan.endAt, timeZone: zone))."
+                detail = "Target mark at \(CueFormat.clock(markSeconds)) · song ends at \(CueFormat.timeString(plan.endAt, timeZone: zone))."
             case .pair(_, let outroTrackId, _, _):
                 let outro = store.track(id: outroTrackId)?.title ?? "Outro"
-                detail = "Endet genau zum Zielpunkt. Danach Outro „\(outro)“."
+                detail = "Ends exactly at the target. Then outro “\(outro)”."
             }
-            return SongLine(eyebrow: "Als Nächstes", role: role, song: title(for: plan, role: role), detail: detail)
+            return SongLine(eyebrow: "Next up", role: role, song: title(for: plan, role: role), detail: detail)
 
         case .armed:
             let role: CueRole = plan.mode == .pair ? .intro : .song
@@ -444,11 +460,11 @@ private struct StageCard: View {
             let detail: String
             switch plan.kind {
             case .single(_, let markSeconds, _):
-                detail = "Startet automatisch um \(start) · Zielmarke bei \(CueFormat.clock(markSeconds))."
+                detail = "Starts automatically at \(start) · target mark at \(CueFormat.clock(markSeconds))."
             case .pair:
-                detail = "Startet automatisch um \(start). Das Outro beginnt exakt zum Zielpunkt."
+                detail = "Starts automatically at \(start). The outro starts exactly at the target."
             }
-            return SongLine(eyebrow: "Startet automatisch", role: role, song: title(for: plan, role: role), detail: detail)
+            return SongLine(eyebrow: "Starts automatically", role: role, song: title(for: plan, role: role), detail: detail)
 
         case .playing:
             let state = CuePlanner.idealState(plan: plan, at: now)
@@ -458,40 +474,40 @@ private struct StageCard: View {
                 let remaining = CueFormat.clock(max(0, plan.targetAt.timeIntervalSince(now)))
                 switch plan.kind {
                 case .single:
-                    detail = "Zielmarke in \(remaining)."
+                    detail = "Target mark in \(remaining)."
                 case .pair(_, let outroTrackId, _, _):
                     let outro = store.track(id: outroTrackId)?.title ?? "Outro"
-                    detail = "Endet in \(remaining). Danach Outro „\(outro)“."
+                    detail = "Ends in \(remaining). Then outro “\(outro)”."
                 }
             } else {
                 let remaining = CueFormat.clock(max(0, plan.endAt.timeIntervalSince(now)))
                 switch plan.kind {
                 case .single:
-                    detail = "Zielmarke erreicht · noch \(remaining) bis zum Ende."
+                    detail = "Target mark reached · \(remaining) left until the end."
                 case .pair:
-                    detail = "Zielpunkt erreicht · Outro läuft noch \(remaining)."
+                    detail = "Target reached · outro runs for another \(remaining)."
                 }
             }
-            return SongLine(eyebrow: "Jetzt läuft", role: role, song: title(for: plan, role: role), detail: detail)
+            return SongLine(eyebrow: "Now playing", role: role, song: title(for: plan, role: role), detail: detail)
 
         case .freePlay:
             guard let late = mode.lateContext else { return nil }
             let detail: String
             if late.choice == .outroAligned {
-                detail = "Im Takt zum Zielpunkt gestartet – ohne Intro."
+                detail = "Started in time with the target – without the intro."
             } else {
-                detail = "Nach dem Zielpunkt gestartet – nicht mehr an die Uhrzeit gekoppelt."
+                detail = "Started after the target – no longer tied to the clock."
             }
-            return SongLine(eyebrow: "Jetzt läuft", role: late.role, song: late.trackTitle, detail: detail)
+            return SongLine(eyebrow: "Now playing", role: late.role, song: late.trackTitle, detail: detail)
 
         case .interrupted:
             let state = CuePlanner.idealState(plan: plan, at: now)
             let role = state.role ?? (plan.mode == .pair ? .intro : .song)
             return SongLine(
-                eyebrow: "Unterbrochen",
+                eyebrow: "Interrupted",
                 role: role,
                 song: title(for: plan, role: role),
-                detail: "Warten auf Fortsetzung. Danach wird die Wiedergabe neu ausgerichtet."
+                detail: "Waiting to continue. Playback will be realigned afterwards."
             )
 
         case .late:
@@ -499,24 +515,24 @@ private struct StageCard: View {
             let detail: String
             switch plan.kind {
             case .single:
-                detail = "Der Zeitpunkt ist vorbei. Du kannst ab der Zielmarke oder von vorn starten."
+                detail = "The target time has passed. You can start from the target mark or from the start."
             case .pair:
-                detail = "Das Intro ist vorbei. Das Outro kannst du von vorn oder im Takt starten."
+                detail = "The intro has passed. You can start the outro from the start or join in time."
             }
-            return SongLine(eyebrow: "Noch verfügbar", role: role, song: title(for: plan, role: role), detail: detail)
+            return SongLine(eyebrow: "Still available", role: role, song: title(for: plan, role: role), detail: detail)
 
         case .finished:
             let role: CueRole = plan.mode == .pair ? .outro : .song
             return SongLine(
-                eyebrow: "Beendet",
+                eyebrow: "Finished",
                 role: role,
                 song: title(for: plan, role: role),
-                detail: "Der Cue ist vorbei. Du kannst ihn unten wiederholen."
+                detail: "The cue is over. You can repeat it below."
             )
         }
     }
 
-    // MARK: Aktionen und Hinweise
+    // MARK: Actions and hints
 
     @ViewBuilder
     private func actionArea(plan: CuePlan, cue: Cue) -> some View {
@@ -525,56 +541,56 @@ private struct StageCard: View {
         switch mode.kind {
         case .ready:
             VStack(alignment: .leading, spacing: 12) {
-                StageActionButton(title: "Scharf schalten", systemImage: "play.fill", kind: .primary) {
+                StageActionButton(title: "Arm", systemImage: "play.fill", kind: .primary) {
                     localError = nil
                     engine.arm(cue: cue, store: store)
                 }
                 if now >= plan.startAt {
                     StageHint(
                         systemImage: "timer",
-                        text: "Die ideale Startzeit ist schon vorbei. Du steigst automatisch an der richtigen Stelle ein und landest exakt beim Zielpunkt."
+                        text: "The ideal start time has already passed. You will join at the right spot automatically and land exactly on the target."
                     )
                 } else {
                     StageHint(
                         systemImage: "timer",
-                        text: "Startet automatisch um \(CueFormat.timeString(plan.startAt, timeZone: zone))."
+                        text: "Starts automatically at \(CueFormat.timeString(plan.startAt, timeZone: zone))."
                     )
                     StageHint(
                         systemImage: "lock.open",
-                        text: "Der Bildschirm bleibt an, solange der Cue scharf ist. Wenn du die App vor dem Start verlässt, erinnert dich eine Mitteilung; beim Zurückkehren wird neu ausgerichtet."
+                        text: "The screen stays on while the cue is armed. If you leave the app before the start, a notification reminds you; when you return, playback is realigned."
                     )
                 }
             }
 
         case .armed:
             VStack(alignment: .leading, spacing: 12) {
-                StageActionButton(title: "Stoppen", systemImage: "stop.fill", kind: .secondary) {
+                StageActionButton(title: "Stop", systemImage: "stop.fill", kind: .secondary) {
                     engine.stop()
                 }
                 StageHint(
                     systemImage: "info.circle",
-                    text: "Lass die App geöffnet. Der Start erfolgt automatisch um \(CueFormat.timeString(plan.startAt, timeZone: zone)). Wenn du die App vorher verlässt, erinnert dich eine Mitteilung; beim Zurückkehren wird neu ausgerichtet."
+                    text: "Keep the app open. Playback starts automatically at \(CueFormat.timeString(plan.startAt, timeZone: zone)). If you leave the app before then, a notification reminds you; when you return, playback is realigned."
                 )
             }
 
         case .playing:
             VStack(alignment: .leading, spacing: 12) {
-                StageActionButton(title: "Stoppen", systemImage: "stop.fill", kind: .secondary) {
+                StageActionButton(title: "Stop", systemImage: "stop.fill", kind: .secondary) {
                     engine.stop()
                 }
                 if mode.lateContext != nil {
-                    StageHint(systemImage: "info.circle", text: "Freie Wiedergabe: läuft im Hintergrund weiter, ist aber nicht mehr an den Zielpunkt gekoppelt.")
+                    StageHint(systemImage: "info.circle", text: "Free play: keeps running in the background but is no longer tied to the target.")
                 } else {
-                    StageHint(systemImage: "lock.open", text: "Läuft im Hintergrund weiter, auch bei gesperrtem Bildschirm. Pausieren ist nicht möglich – nur Stoppen.")
+                    StageHint(systemImage: "lock.open", text: "Keeps running in the background, even with the screen locked. Pausing is not possible – only Stop.")
                 }
             }
 
         case .interrupted:
             VStack(alignment: .leading, spacing: 12) {
-                StageActionButton(title: "Stoppen", systemImage: "stop.fill", kind: .secondary) {
+                StageActionButton(title: "Stop", systemImage: "stop.fill", kind: .secondary) {
                     engine.stop()
                 }
-                StageHint(systemImage: "info.circle", text: "Die Audio-Ausgabe ist unterbrochen. Sobald sie zurück ist, richtet NYM die Wiedergabe an der aktuellen Uhrzeit aus.")
+                StageHint(systemImage: "info.circle", text: "Audio output is interrupted. As soon as it returns, NYM realigns playback to the current time.")
             }
 
         case .late, .finished:
@@ -592,7 +608,7 @@ private struct StageCard: View {
             if mode.kind == .late {
                 StageHint(
                     systemImage: "exclamationmark.circle",
-                    text: "Es wird nichts automatisch gestartet. Wähle unten, wie du weitermachst – der Zielpunkt lässt sich nicht nachholen."
+                    text: "Nothing starts automatically. Choose below how to continue – the target time cannot be made up."
                 )
             }
             if let first = options.first {
@@ -612,7 +628,7 @@ private struct StageCard: View {
                     engine.startLate(choice: second.choice, cue: cue, store: store)
                 }
             }
-            StageActionButton(title: "Zeitpunkt ändern", systemImage: "calendar.badge.clock", kind: .quiet) {
+            StageActionButton(title: "Change time", systemImage: "calendar.badge.clock", kind: .quiet) {
                 openEditor(CueEditorContext(cue: cue))
             }
         }
@@ -628,9 +644,9 @@ private struct StageCard: View {
     }
 }
 
-// MARK: - Bausteine der Bühnenkarte
+// MARK: - Stage card building blocks
 
-/// Große Hauptanzeige: Countdown, Zielpunkt-Zeit oder freie Wiedergabe.
+/// Large main readout: countdown, target time or free play.
 private struct StageReadout: View {
     let text: String
     let caption: String
@@ -671,7 +687,7 @@ private struct StageSongLine: View {
                     .foregroundStyle(Color.stagePaper)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                RoleTag(role: line.role, highlighted: line.role == .outro || line.eyebrow == "Jetzt läuft")
+                RoleTag(role: line.role, highlighted: line.role == .outro || line.eyebrow == "Now playing")
             }
             Text(line.detail)
                 .font(.footnote)
@@ -742,7 +758,7 @@ private struct StageInlineNote: View {
     }
 }
 
-/// Freie Wiedergabe nach dem Zielpunkt: einfacher Fortschrittsbalken statt Zeitpartitur.
+/// Free play after the target: a simple progress bar instead of the time score.
 private struct FreePlayProgressView: View {
     let late: LatePlaybackContext
     let now: Date
@@ -770,12 +786,12 @@ private struct FreePlayProgressView: View {
             .foregroundStyle(Color.stageMuted)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Fortschritt der freien Wiedergabe")
-        .accessibilityValue("\(CueFormat.clock(position)) von \(CueFormat.clock(late.duration))")
+        .accessibilityLabel("Free play progress")
+        .accessibilityValue("\(CueFormat.clock(position)) of \(CueFormat.clock(late.duration))")
     }
 }
 
-/// Kleine, funktionale Partitur-Illustration für den Einstieg.
+/// Small, functional score illustration for the empty state.
 private struct EmptyScoreMark: View {
     var body: some View {
         Canvas { context, size in
@@ -815,9 +831,9 @@ private struct EmptyScoreMark: View {
     }
 }
 
-// MARK: - Ablauf
+// MARK: - Flow
 
-private struct AblaufPanel: View {
+private struct FlowPanel: View {
     let mode: StageMode
     let plan: CuePlan
     let cue: Cue
@@ -837,18 +853,18 @@ private struct AblaufPanel: View {
         let endDetail: String
         switch plan.kind {
         case .single(_, let markSeconds, _):
-            startDetail = "Song beginnt · Zielmarke bei \(CueFormat.clock(markSeconds))"
-            targetDetail = "Zielmarke wird erreicht"
-            endDetail = "Song endet"
+            startDetail = "Song starts · target mark at \(CueFormat.clock(markSeconds))"
+            targetDetail = "Target mark reached"
+            endDetail = "Song ends"
         case .pair(_, _, let introDuration, let outroDuration):
-            startDetail = "Intro beginnt · Dauer \(CueFormat.clock(introDuration))"
-            targetDetail = "Intro endet · Outro beginnt"
-            endDetail = "Outro endet · Dauer \(CueFormat.clock(outroDuration))"
+            startDetail = "Intro starts · duration \(CueFormat.clock(introDuration))"
+            targetDetail = "Intro ends · outro starts"
+            endDetail = "Outro ends · duration \(CueFormat.clock(outroDuration))"
         }
         return [
             RowModel(title: "Start", detail: startDetail, date: plan.startAt, icon: "play.circle", activeIcon: "play.circle.fill"),
-            RowModel(title: "Zielpunkt", detail: targetDetail, date: plan.targetAt, icon: "scope", activeIcon: "scope"),
-            RowModel(title: "Ende", detail: endDetail, date: plan.endAt, icon: "stop.circle", activeIcon: "stop.circle.fill")
+            RowModel(title: "Target", detail: targetDetail, date: plan.targetAt, icon: "scope", activeIcon: "scope"),
+            RowModel(title: "End", detail: endDetail, date: plan.endAt, icon: "stop.circle", activeIcon: "stop.circle.fill")
         ]
     }
 
@@ -869,7 +885,7 @@ private struct AblaufPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionTitle(text: "Ablauf")
+            SectionTitle(text: "Flow")
             VStack(spacing: 0) {
                 let models = rows
                 ForEach(Array(models.enumerated()), id: \.offset) { index, model in
@@ -922,7 +938,7 @@ private struct AblaufPanel: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else if isActive {
-                    Text("Jetzt")
+                    Text("Now")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(Color.signal)
                 }
@@ -932,11 +948,11 @@ private struct AblaufPanel: View {
         .padding(.vertical, 12)
         .frame(minHeight: 60)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(model.title)\(isActive ? ", jetzt" : ""): \(model.detail), \(CueFormat.dateTimeString(model.date, timeZone: zone)) Uhr")
+        .accessibilityLabel("\(model.title)\(isActive ? ", now" : ""): \(model.detail), \(CueFormat.dateTimeString(model.date, timeZone: zone))")
     }
 }
 
-// MARK: - Einstiegshilfe
+// MARK: - Getting started help
 
 private struct HowItWorksPanel: View {
     private struct Step {
@@ -946,14 +962,14 @@ private struct HowItWorksPanel: View {
     }
 
     private let steps: [Step] = [
-        Step(title: "Song wählen", detail: "Ein Song mit Zielmarke oder Intro und Outro.", icon: "music.note"),
-        Step(title: "Zeitpunkt setzen", detail: "Datum und Uhrzeit sind frei – nicht nur Silvester.", icon: "calendar"),
-        Step(title: "Scharf schalten", detail: "NYM berechnet Start und Übergabe selbst.", icon: "timer")
+        Step(title: "Choose a song", detail: "A single song with a target mark, or an intro and an outro.", icon: "music.note"),
+        Step(title: "Set the time", detail: "Any date and time – not just New Year's Eve.", icon: "calendar"),
+        Step(title: "Arm", detail: "NYM calculates the start and the handover itself.", icon: "timer")
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionTitle(text: "So funktioniert’s")
+            SectionTitle(text: "How it works")
             VStack(spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .top, spacing: 12) {

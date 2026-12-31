@@ -18,15 +18,15 @@ enum AudioLibraryError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .emptyFile:
-            return "Die Datei ist leer."
+            return "The file is empty."
         case .tooLarge:
-            return "Die Datei ist größer als 50 MB. Bitte wähle eine kürzere Aufnahme."
+            return "The file is larger than 50 MB. Choose a shorter recording."
         case .tooLong:
-            return "Der Song ist länger als 20 Minuten. Bitte wähle eine kürzere Aufnahme."
+            return "The song is longer than 20 minutes. Choose a shorter recording."
         case .unreadable(let detail):
-            return "Die Audiodatei konnte nicht gelesen werden. Unterstützt werden MP3, M4A/AAC, WAV und AIFF. (\(detail))"
+            return "The audio file could not be read. Supported formats are MP3, M4A/AAC, WAV and AIFF. (\(detail))"
         case .copyFailed(let detail):
-            return "Die Datei konnte nicht in die App kopiert werden. (\(detail))"
+            return "The file could not be copied into the app. (\(detail))"
         }
     }
 }
@@ -36,8 +36,8 @@ enum AudioLibrary {
     static let maxDuration: TimeInterval = 20 * 60
     static let peakCount = 240
 
-    /// Kopiert die Datei unter einem sicheren UUID-Namen in den Audio-Ordner
-    /// und analysiert Dauer, Format und Wellenform.
+    /// Copies the file into the audio folder under a safe UUID name and
+    /// analyzes duration, format and waveform.
     static func copyAndAnalyze(
         from sourceURL: URL,
         audioDirectory: URL,
@@ -85,7 +85,7 @@ enum AudioLibrary {
         }
     }
 
-    /// Liest die Datei blockweise mit `AVAudioFile` und erzeugt 240 Wellenform-Peaks.
+    /// Reads the file in blocks with `AVAudioFile` and creates 240 waveform peaks.
     static func analyze(url: URL) throws -> ImportedAudioInfo {
         let file = try AVAudioFile(forReading: url)
         let format = file.processingFormat
@@ -105,7 +105,7 @@ enum AudioLibrary {
         var peaks = [Float](repeating: 0, count: peakCount)
         let chunkCapacity: AVAudioFrameCount = 32_768
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunkCapacity) else {
-            throw AudioLibraryError.unreadable("Puffer konnte nicht angelegt werden")
+            throw AudioLibraryError.unreadable("Could not create buffer")
         }
 
         var frameIndex: AVAudioFramePosition = 0

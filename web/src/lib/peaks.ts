@@ -1,6 +1,6 @@
-/** Wellenform- und Dateihelfer. */
+/** Waveform and file helpers. */
 
-/** Berechnet normalisierte Wellenform-Peaks (0…1) aus einem dekodierten Puffer. */
+/** Computes normalized waveform peaks (0…1) from a decoded buffer. */
 export function computePeaks(buffer: AudioBuffer, buckets = 240): number[] {
   const channels = buffer.numberOfChannels;
   const length = buffer.length;
@@ -16,7 +16,7 @@ export function computePeaks(buffer: AudioBuffer, buckets = 240): number[] {
     const start = Math.floor((b / count) * length);
     const end = Math.max(start + 1, Math.floor(((b + 1) / count) * length));
     let peak = 0;
-    // Bei sehr langen Songs nicht jeden Frame prüfen – 512 Stützstellen pro Bucket reichen.
+    // For very long songs, do not check every frame – 512 samples per bucket are enough.
     const step = Math.max(1, Math.floor((end - start) / 512));
     for (let ch = 0; ch < channels; ch += 1) {
       const channel = data[ch];
@@ -35,14 +35,14 @@ export function computePeaks(buffer: AudioBuffer, buckets = 240): number[] {
   return peaks;
 }
 
-/** Dateiname ohne Endung, für den Standard-Songtitel. */
+/** File name without extension, used for the default song title. */
 export function titleFromFileName(fileName: string): string {
   const withoutExt = fileName.replace(/\.[^./\\]+$/, '');
   const cleaned = withoutExt.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
-  return (cleaned || 'Unbenannter Song').slice(0, 80);
+  return (cleaned || 'Untitled song').slice(0, 80);
 }
 
-/** Sicheres, lesbares Datum für Demo-Titel. */
+/** Safe, readable identifier for new records. */
 export function newId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;

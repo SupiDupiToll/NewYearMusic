@@ -21,11 +21,11 @@ interface LibraryViewProps {
 function timingSummary(cue: Cue, tracks: Track[]): string {
   const timing = cue.timing;
   if (timing.mode === 'single') {
-    const title = tracks.find((t) => t.id === timing.trackId)?.title ?? 'Song fehlt';
-    return `Ein Song · ${title}`;
+    const title = tracks.find((t) => t.id === timing.trackId)?.title ?? 'Missing song';
+    return `One song · ${title}`;
   }
-  const intro = tracks.find((t) => t.id === timing.introTrackId)?.title ?? 'Intro fehlt';
-  const outro = tracks.find((t) => t.id === timing.outroTrackId)?.title ?? 'Outro fehlt';
+  const intro = tracks.find((t) => t.id === timing.introTrackId)?.title ?? 'Missing intro';
+  const outro = tracks.find((t) => t.id === timing.outroTrackId)?.title ?? 'Missing outro';
   return `Intro + Outro · ${intro} → ${outro}`;
 }
 
@@ -71,19 +71,19 @@ export function LibraryView({
 
   return (
     <>
-      <section className="stage-pane library-pane" aria-label="Gespeicherte Cues">
+      <section className="stage-pane library-pane" aria-label="Saved cues">
         <div className="library-head">
           <div>
-            <h2 className="library-title">Gespeicherte Cues</h2>
+            <h2 className="library-title">Saved cues</h2>
             <p className="library-sub">
               {cues.length > 0
-                ? `${cues.length} ${cues.length === 1 ? 'Cue' : 'Cues'} · der aktive Cue ist auf der Bühne geöffnet.`
-                : 'Noch keine Cues gespeichert. Leg den ersten an oder starte mit dem Beispiel.'}
+                ? `${cues.length} ${cues.length === 1 ? 'cue' : 'cues'} · the active cue is open on the stage.`
+                : 'No saved cues yet. Create your first one or start with the demo.'}
             </p>
           </div>
           <button type="button" className="btn btn-paper" onClick={onNewCue} disabled={isBusy}>
             <Icon name="plus" size={18} />
-            Neuer Cue
+            New cue
           </button>
         </div>
 
@@ -92,19 +92,19 @@ export function LibraryView({
             <span className="empty-mark" aria-hidden="true">
               <Icon name="music" size={28} />
             </span>
-            <h3>Bereit für den ersten Einsatz?</h3>
+            <h3>Ready for the first cue?</h3>
             <p>
-              Ein Cue verbindet Songs mit einem Zeitpunkt. Lege deinen eigenen an – oder lade die Demo mit Intro und Outro,
-              deren Ziel 40 Sekunden in der Zukunft liegt.
+              A cue pairs songs with a target time. Create your own – or load the demo with an intro and outro
+              whose target is 40 seconds away.
             </p>
             <div className="action-row action-row-wrap">
               <button type="button" className="btn btn-primary" onClick={onLoadDemo} disabled={isBusy}>
                 <Icon name="music" size={18} />
-                {busy === 'demo' ? 'Wird geladen…' : 'Beispiel-Cue laden'}
+                {busy === 'demo' ? 'Loading…' : 'Load demo cue'}
               </button>
               <button type="button" className="btn btn-outline" onClick={onNewCue} disabled={isBusy}>
                 <Icon name="plus" size={18} />
-                Ersten Cue anlegen
+                Create first cue
               </button>
             </div>
           </div>
@@ -119,17 +119,17 @@ export function LibraryView({
                   <div className="cue-when">
                     <span className="cue-date">{formatLibraryDate(cue.targetAt, cue.timeZone)}</span>
                     <span className={`cue-countdown${missed ? ' is-missed' : ''}`}>
-                      {upcoming ? `in ${formatDelta(cue.targetAt - now)}` : `vorbei · ${formatDelta(now - cue.targetAt)}`}
+                      {upcoming ? `in ${formatDelta(cue.targetAt - now)}` : `missed · ${formatDelta(now - cue.targetAt)} ago`}
                     </span>
                   </div>
                   <div className="cue-main">
                     <div className="cue-title-line">
                       <h3>{cue.title}</h3>
-                      {isCurrent && <span className="cue-active-tag">Aktiv</span>}
+                      {isCurrent && <span className="cue-active-tag">Active</span>}
                     </div>
                     <p className="cue-meta">{timingSummary(cue, tracks)}</p>
                     <p className="cue-meta cue-meta-soft">
-                      {formatCompactDateTime(cue.targetAt, cue.timeZone)} Uhr · gespeichert {formatLibraryDate(cue.updatedAt, cue.timeZone)}
+                      {formatCompactDateTime(cue.targetAt, cue.timeZone)} · saved {formatLibraryDate(cue.updatedAt, cue.timeZone)}
                     </p>
                   </div>
                   <div className="cue-actions">
@@ -139,15 +139,15 @@ export function LibraryView({
                       onClick={() => onOpenCue(cue)}
                       disabled={isBusy}
                     >
-                      {isCurrent ? 'Geöffnet' : 'Öffnen'}
+                      {isCurrent ? 'Opened' : 'Open'}
                     </button>
                     <button
                       type="button"
                       className="icon-btn icon-btn-dark"
                       onClick={() => onDuplicateCue(cue)}
                       disabled={isBusy}
-                      aria-label={`Cue „${cue.title}“ duplizieren`}
-                      title="Duplizieren"
+                      aria-label={`Duplicate cue “${cue.title}”`}
+                      title="Duplicate"
                     >
                       <Icon name="copy" size={18} />
                     </button>
@@ -156,8 +156,8 @@ export function LibraryView({
                       className="icon-btn icon-btn-dark"
                       onClick={() => onDeleteCue(cue)}
                       disabled={isBusy}
-                      aria-label={`Cue „${cue.title}“ löschen`}
-                      title="Löschen"
+                      aria-label={`Delete cue “${cue.title}”`}
+                      title="Delete"
                     >
                       <Icon name="trash" size={18} />
                     </button>
@@ -169,13 +169,13 @@ export function LibraryView({
         )}
 
         <p className="library-foot">
-          Alles bleibt lokal in diesem Browser gespeichert. Audiodateien werden nicht hochgeladen.
+          Everything stays saved locally in this browser. Audio files are not uploaded.
         </p>
       </section>
 
-      <section className="sheet-pane song-pane" aria-label="Songbibliothek">
+      <section className="sheet-pane song-pane" aria-label="Song library">
         <div className="sheet-head">
-          <h2>Songbibliothek</h2>
+          <h2>Song library</h2>
           <button
             type="button"
             className="btn btn-small btn-ink-outline"
@@ -188,7 +188,7 @@ export function LibraryView({
             disabled={isBusy}
           >
             <Icon name="upload" size={18} />
-            {busy === 'audio' ? 'Wird gelesen…' : 'Song hinzufügen'}
+            {busy === 'audio' ? 'Reading…' : 'Add song'}
           </button>
         </div>
         <input
@@ -206,9 +206,9 @@ export function LibraryView({
             <span className="empty-mark empty-mark-ink" aria-hidden="true">
               <Icon name="upload" size={26} />
             </span>
-            <h3>Noch keine Songs</h3>
+            <h3>No songs yet</h3>
             <p>
-              Füge MP3s oder andere Audiodateien hinzu. Sie bleiben in diesem Browser und stehen allen Cues zur Verfügung.
+              Add MP3s or other audio files. They stay in this browser and are available to all cues.
             </p>
             <button
               type="button"
@@ -222,7 +222,7 @@ export function LibraryView({
               disabled={isBusy}
             >
               <Icon name="upload" size={18} />
-              Erste Datei wählen
+              Choose first file
             </button>
           </div>
         ) : (
@@ -245,13 +245,13 @@ export function LibraryView({
                     </div>
                     <p className="song-meta">
                       {formatDuration(track.duration)} · {track.channels === 1 ? 'Mono' : 'Stereo'} ·{' '}
-                      {(track.size / 1048576).toFixed(1).replace('.', ',')} MB
+                      {(track.size / 1048576).toFixed(1)} MB
                     </p>
                     <p className="song-file" title={track.fileName}>
                       {track.fileName}
                     </p>
                     <p className={`song-usage${used ? ' is-used' : ''}`}>
-                      {used ? `Verwendet in: ${usedBy.join(', ')}` : 'Noch in keinem Cue verwendet'}
+                      {used ? `Used in: ${usedBy.join(', ')}` : 'Not used in any cue yet'}
                     </p>
                   </div>
                   <button
@@ -261,10 +261,10 @@ export function LibraryView({
                     disabled={isBusy || used}
                     aria-label={
                       used
-                        ? `Song „${track.title}“ kann nicht gelöscht werden, weil er noch verwendet wird`
-                        : `Song „${track.title}“ löschen`
+                        ? `Cannot delete song “${track.title}” because it is still in use`
+                        : `Delete song “${track.title}”`
                     }
-                    title={used ? 'Wird noch in einem Cue verwendet' : 'Song löschen'}
+                    title={used ? 'Still used in a cue' : 'Delete song'}
                   >
                     <Icon name="trash" size={18} />
                   </button>
@@ -273,7 +273,7 @@ export function LibraryView({
             })}
           </ul>
         )}
-        <p className="sheet-foot">Formate: MP3, M4A/AAC, WAV, OGG/Opus (was dein Browser dekodieren kann). Max. 50 MB und 20 Minuten.</p>
+        <p className="sheet-foot">Formats: MP3, M4A/AAC, WAV, OGG/Opus (whatever your browser can decode). Max. 50 MB and 20 minutes.</p>
       </section>
     </>
   );

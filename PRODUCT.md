@@ -8,52 +8,54 @@ adaptive
 
 ## Stack
 
-delegated: Web-App mit React 19, TypeScript und Vite (statisch, lokale Daten in IndexedDB, Web Audio API); native iOS-App mit SwiftUI (iOS 17+) und AVFoundation. Die App-Oberflächen werden code-first gebaut; es gibt keine Bild-Generierung für App-Screens.
+delegated: Web app with React 19, TypeScript and Vite (static, local data in IndexedDB, Web Audio API); native iOS app with SwiftUI (iOS 17+) and AVFoundation. The app interfaces are built code-first; there is no image generation for app screens.
 
 ## Users
 
-Menschen, die einen bestimmten Musikmoment genau zur richtigen Uhrzeit brauchen: Gastgeber:innen (z. B. Silvester, Geburtstag, Überraschung), Hobby-DJs und Radio-Macher:innen, Lehrkräfte, Trainer:innen oder Bühnenakteure. Sie bereiten den Moment oft unter Zeitdruck vor und bedienen die App in gedimmtem Licht am Laptop oder am iPhone.
+People who need a specific musical moment at exactly the right time: hosts (e.g. New Year's Eve, birthdays, surprises), hobby DJs and radio makers, teachers, trainers or stage performers. They often prepare the moment under time pressure and use the app in dim light on a laptop or iPhone.
 
 ## Product Purpose
 
-„NYM“ (NewYearMusic) legt eine oder zwei lokale Audiodateien so auf einen frei wählbaren Zeitpunkt, dass ein gewählter Moment im Song – etwa der Drop – genau dann erklingt. Alternativ läuft ein Intro genau bis zum Zeitpunkt und ein Outro startet im selben Augenblick. Die App berechnet Start- und Einstiegszeiten selbst, zeigt einen klaren Countdown und sagt jederzeit, welcher Song gerade läuft.
+NYM (NewYearMusic) places one or two local audio files on a freely chosen point in time so that a chosen moment in the song – for example the drop – sounds exactly then. Alternatively an intro runs until the exact time and an outro starts at the same moment. The app calculates start and join times itself, shows a clear countdown and always says which song is currently playing. For the final countdown, Showcase reduces the screen to the timer alone.
 
 ## Positioning
 
-Die App denkt vom Zielpunkt rückwärts: Nicht „Play drücken und hoffen“ und nicht nur ein Timer, sondern eine präzise, aus der Wanduhr abgeleitete Cue-Planung mit Latenzausgleich, automatischem Einstieg bei späterem Öffnen und ehrlicher Behandlung eines verpassten Zeitpunkts. Das funktioniert für jedes Datum und jede Uhrzeit, nicht nur für Silvester.
+The app thinks backwards from the target: not “press play and hope” and not just a timer, but precise cue planning derived from the wall clock with latency compensation, automatic joining when opened late and honest handling of a missed moment. It works for any date and time, not only New Year's Eve.
 
 ## Operating Context
 
-Vorbereitung und Betrieb zu Hause, im Studio, auf einer Feier oder unterwegs. Die Web-App läuft im Browser und speichert alles lokal; sie braucht geöffneten Bildschirm für zuverlässige Wiedergabe. Die iOS-App spielt mit aktiver Audio-Session im Hintergrund weiter und erinnert per lokaler Mitteilung an den Start, wenn die App vorher verlassen wird. Häufige Fälle: Song + Zielmarke, Intro + Outro, Öffnen kurz vor oder nach dem Zielpunkt, Ändern des Zeitpunkts.
+Preparation and operation at home, in a studio, at a party or on the move. The web app runs in the browser and stores everything locally; it needs the screen on and the tab open for reliable playback. The iOS app keeps playing in the background with an active audio session and reminds the user with a local notification before the start if the app is left earlier. Frequent cases: song + target mark, intro + outro, opening shortly before or after the target, changing the time. Showcase provides a clean full-screen timer for the last minutes before the moment, on a laptop or on a phone, without any surrounding controls.
 
 ## Capabilities and Constraints
 
-- Ein Song mit frei wählbarer Zielmarke (Wellenform, Drag, Feinjustierung) oder zwei Songs (Intro endet zum Zeitpunkt, Outro beginnt zum Zeitpunkt).
-- Frei wählbarer Zeitpunkt mit lokaler Zeitzone; Schnellwahl-Chips sind nur Abkürzungen.
-- Zielmarke im Einzelsong: 0 ≤ Marke < Dauer; Dateigrenzen 50 MB und 20 Minuten.
-- Lokale Dateien, kein Konto, kein Server, keine Telemetrie. Web: IndexedDB; iOS: JSON + Dateien in Application Support.
-- Korrektes Verhalten bei zu spätem Öffnen: kein automatischer Start; klare Optionen „ab Zielmarke/von vorn“ bzw. „Outro von vorn/im Takt fortsetzen“.
-- Ehrliche Grenzen: Browser können Hintergrund-Audio bei gesperrtem Mobilgerät anhalten; die App erklärt das und gleicht beim Zurückkehren ab.
-- Demo-Musik ist selbst synthetisiert und als Demo gekennzeichnet.
+- One song with a freely selectable target mark (waveform, drag, fine adjustment) or two songs (intro ends at the time, outro starts at the time).
+- **Showcase:** full-screen timer without the normal interface. On the web it fills the viewport, requests browser fullscreen (fallback full-viewport overlay) and exits with `Esc` or the shown exit control; on iOS it opens as a full-screen cover with a close button. Only the timer plus a small cue/target/status caption are visible; audio and cue state keep running.
+- Freely selectable time with local time zone; quick-pick chips are only shortcuts.
+- Single-song target mark: 0 ≤ mark < duration; file limits 50 MB and 20 minutes.
+- Local files, no account, no server, no telemetry. Web: IndexedDB; iOS: JSON + files in Application Support.
+- Correct behaviour when opened late: no automatic start; clear options “from target mark / from the start” or “outro from the start / join in time”.
+- Honest limits: browsers can stop background audio when a mobile device is locked; the app explains this and resyncs on return.
+- Demo music is synthesised in-house and marked as demo.
+- Interface and documentation are in English.
 
 ## Brand Commitments
 
-Name: „NYM“ (NewYearMusic). Deutschsprachige Oberfläche, Du-Form, kurze direkte Handlungslabels. Keine erfundenen Erfolgszahlen, Bewertungen oder Prominenz.
+Name: “NYM” (NewYearMusic). English interface, direct action labels. No invented success figures, ratings or prominence.
 
 ## Evidence on Hand
 
-- Keine Nutzerfotos, Presse oder Kundenstimmen vorhanden; solche Inhalte dürfen nicht erfunden werden.
-- Eigene Demo-Tracks (Intro und Outro) werden für die App synthetisiert und in beiden Apps gebündelt.
-- Schriftarten mit OFL-Lizenz werden selbst gehostet.
+- No user photos, press or customer quotes exist; such content must not be invented.
+- Original demo tracks (intro and outro) are synthesised for the app and bundled in both apps.
+- Fonts with SIL OFL licences are self-hosted.
 
 ## Product Principles
 
-1. Der Zeitpunkt ist Gesetz: Jede Anzeige und jeder Ton folgt derselben Zeitrechnung.
-2. Ehrlichkeit vor Show: Ein verpasster Moment wird nicht als gehaltener Zieltreffer verkauft.
-3. Zwei Schritte bis zum Cue: Song wählen, Zeitpunkt setzen, scharf schalten.
-4. Ruhe im Betrieb: Große Ablesbarkeit, klare aktive Rolle, keine Ablenkung kurz vor dem Ziel.
-5. Lokal und besitzbar: Dateien und Einstellungen bleiben bei den Nutzer:innen.
+1. The time is the law: every display and every sound follows the same time calculation.
+2. Honesty before show: a missed moment is not sold as a successful target hit.
+3. Two steps to the cue: choose a song, set the time, arm it.
+4. Calm in operation: large legibility, clear active role, no distraction shortly before the target; Showcase leaves only the timer when that is all that matters.
+5. Local and owned: files and settings stay with the users.
 
 ## Accessibility & Inclusion
 
-Tastaturbedienung und sichtbare Fokusringe im Web; 44-pt-Ziele, Dynamic Type, VoiceOver-Labels, Dark/Light-Modus und Reduce Motion unter iOS; Kontraste mindestens WCAG AA; Status immer als Text plus Farbe/Symbol, nie nur farblich.
+Keyboard operation and visible focus rings on the web; 44 pt targets, Dynamic Type, VoiceOver labels, dark/light mode and Reduce Motion on iOS; contrasts of at least WCAG AA; status always as text plus colour/symbol, never by colour alone; Showcase controls are labelled, reachable by keyboard and dismissible with `Esc` on the web.

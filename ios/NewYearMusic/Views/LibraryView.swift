@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Bibliothek: gespeicherte Cues und importierte Songs verwalten.
+/// Library: manage saved cues and imported songs.
 struct LibraryView: View {
     @Environment(CueStore.self) private var store
     @Binding var selectedTab: AppTab
@@ -40,18 +40,18 @@ struct LibraryView: View {
                 songsSection
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("Bibliothek")
+            .navigationTitle("Library")
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
                         editorContext = CueEditorContext(cue: nil)
                     } label: {
-                        Label("Neuer Cue", systemImage: "plus.circle")
+                        Label("New cue", systemImage: "plus.circle")
                     }
                     Button {
                         showImporter = true
                     } label: {
-                        Label("Song importieren", systemImage: "square.and.arrow.down")
+                        Label("Import song", systemImage: "square.and.arrow.down")
                     }
                 }
             }
@@ -62,7 +62,7 @@ struct LibraryView: View {
                 handleImport(result)
             }
             .alert(
-                "Hinweis",
+                "Notice",
                 isPresented: Binding(
                     get: { alertMessage != nil },
                     set: { if !$0 { alertMessage = nil } }
@@ -82,16 +82,16 @@ struct LibraryView: View {
         Section {
             if sortedCues.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Noch keine Cues.")
+                    Text("No cues yet.")
                         .font(.body.weight(.semibold))
-                    Text("Lege auf der Bühne deinen ersten Cue an: Song wählen, Zeitpunkt setzen, scharf schalten.")
+                    Text("Create your first cue on the Stage: choose a song, set the time, and arm it.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button {
                         selectedTab = .stage
                     } label: {
-                        Label("Zur Bühne", systemImage: "arrow.left")
+                        Label("Go to Stage", systemImage: "arrow.left")
                             .frame(minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
@@ -105,12 +105,12 @@ struct LibraryView: View {
                             Button(role: .destructive) {
                                 store.deleteCue(cue)
                             } label: {
-                                Label("Löschen", systemImage: "trash")
+                                Label("Delete", systemImage: "trash")
                             }
                             Button {
                                 editorContext = CueEditorContext(cue: cue)
                             } label: {
-                                Label("Bearbeiten", systemImage: "pencil")
+                                Label("Edit", systemImage: "pencil")
                             }
                             .tint(Color.signal)
                         }
@@ -118,17 +118,17 @@ struct LibraryView: View {
                             Button {
                                 editorContext = CueEditorContext(cue: cue)
                             } label: {
-                                Label("Bearbeiten", systemImage: "pencil")
+                                Label("Edit", systemImage: "pencil")
                             }
                             Button {
                                 store.duplicateCue(cue)
                             } label: {
-                                Label("Duplizieren", systemImage: "plus.square.on.square")
+                                Label("Duplicate", systemImage: "plus.square.on.square")
                             }
                             Button(role: .destructive) {
                                 store.deleteCue(cue)
                             } label: {
-                                Label("Löschen", systemImage: "trash")
+                                Label("Delete", systemImage: "trash")
                             }
                         }
                 }
@@ -136,7 +136,7 @@ struct LibraryView: View {
         } header: {
             Text("Cues")
         } footer: {
-            Text("Tippe einen Cue an, um ihn auf die Bühne zu holen. Wische nach links für Bearbeiten und Löschen.")
+            Text("Tap a cue to bring it onto the Stage. Swipe left to edit or delete.")
         }
     }
 
@@ -171,12 +171,12 @@ struct LibraryView: View {
 
                     HStack(spacing: 8) {
                         if isActive {
-                            Text("Auf der Bühne")
+                            Text("On stage")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(Color.signal)
                         }
                         if isPast {
-                            Text("Zeitpunkt vorbei")
+                            Text("Target passed")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
@@ -188,8 +188,8 @@ struct LibraryView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(cue.title), \(cue.mode.shortLabel), \(CueFormat.targetLine(cue.targetAt, timeZone: cue.timeZone))\(isActive ? ", auf der Bühne" : "")")
-        .accessibilityHint("Aktiviert den Cue und wechselt zur Bühne")
+        .accessibilityLabel("\(cue.title), \(cue.mode.shortLabel), \(CueFormat.targetLine(cue.targetAt, timeZone: cue.timeZone))\(isActive ? ", on stage" : "")")
+        .accessibilityHint("Activates the cue and switches to the Stage")
     }
 
     // MARK: - Songs
@@ -199,16 +199,16 @@ struct LibraryView: View {
         Section {
             if store.tracks.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Noch keine Songs.")
+                    Text("No songs yet.")
                         .font(.body.weight(.semibold))
-                    Text("Importiere eine Audiodatei über das Symbol oben rechts. Sie bleibt auf diesem Gerät.")
+                    Text("Import an audio file with the icon at top right. It stays on this device.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if isImporting {
                         HStack(spacing: 8) {
                             ProgressView()
-                            Text("Datei wird gelesen …")
+                            Text("Reading file …")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -222,7 +222,7 @@ struct LibraryView: View {
                 if isImporting {
                     HStack(spacing: 8) {
                         ProgressView()
-                        Text("Datei wird gelesen und geprüft …")
+                        Text("Reading and checking file …")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -232,7 +232,7 @@ struct LibraryView: View {
         } header: {
             Text("Songs")
         } footer: {
-            Text("Songs lassen sich löschen, solange sie in keinem Cue verwendet werden. Maximal 50 MB und 20 Minuten pro Datei.")
+            Text("Songs can be deleted as long as no cue uses them. Maximum 50 MB and 20 minutes per file.")
         }
     }
 
@@ -266,7 +266,7 @@ struct LibraryView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                 if isUsed {
-                    Text("Verwendet in: \(usedTitles)")
+                    Text("Used in: \(usedTitles)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -279,7 +279,7 @@ struct LibraryView: View {
             Button(role: .destructive) {
                 deleteTrack(track)
             } label: {
-                Label("Löschen", systemImage: "trash")
+                Label("Delete", systemImage: "trash")
             }
             .disabled(isUsed)
         }
@@ -287,15 +287,15 @@ struct LibraryView: View {
             Button(role: .destructive) {
                 deleteTrack(track)
             } label: {
-                Label(isUsed ? "Wird noch verwendet" : "Löschen", systemImage: "trash")
+                Label(isUsed ? "In use" : "Delete", systemImage: "trash")
             }
             .disabled(isUsed)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(track.title)\(track.isDemo ? ", Demo" : ""), \(track.formattedDuration)\(isUsed ? ", verwendet in \(usedTitles)" : "")")
+        .accessibilityLabel("\(track.title)\(track.isDemo ? ", Demo" : ""), \(track.formattedDuration)\(isUsed ? ", used in \(usedTitles)" : "")")
     }
 
-    // MARK: - Aktionen
+    // MARK: - Actions
 
     private func deleteTrack(_ track: Track) {
         do {
@@ -309,7 +309,7 @@ struct LibraryView: View {
         switch result {
         case .failure(let error):
             if (error as NSError).code != NSUserCancelledError {
-                alertMessage = "Datei konnte nicht geöffnet werden. (\(error.localizedDescription))"
+                alertMessage = "The file could not be opened. (\(error.localizedDescription))"
             }
         case .success(let url):
             isImporting = true
