@@ -15,7 +15,7 @@ xcuserdata/
 # macOS
 .DS_Store
 
-# Swift Package Manager (nicht verwendet, aber üblich)
+# Swift Package Manager (not used here, but common)
 .build/
 .swiftpm/
 Packages/
