@@ -36,7 +36,7 @@ struct RootView: View {
                 .environment(engine)
         }
         .fullScreenCover(isPresented: $showOnboarding) {
-            OnboardingView {
+            OnboardingView(allowsDismiss: hasCompletedOnboarding) {
                 hasCompletedOnboarding = true
                 showOnboarding = false
                 selectedTab = .stage

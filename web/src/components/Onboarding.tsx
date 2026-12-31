@@ -30,8 +30,7 @@ interface OnboardingProps {
   previewDisabled: boolean;
   onImport: (file: File) => Promise<Track | null>;
   onComplete: (draft: CueDraft) => Promise<string | null>;
-  onLoadDemo: () => void | Promise<void>;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 function suggestedTitle(targetAt: number, timeZone: string): string {
@@ -53,7 +52,6 @@ export function Onboarding({
   previewDisabled,
   onImport,
   onComplete,
-  onLoadDemo,
   onClose,
 }: OnboardingProps) {
   const timeZone = useMemo(() => localTimeZone(), []);
@@ -137,8 +135,9 @@ export function Onboarding({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
-  // Esc closes the guide (same as Skip; the guide can be reopened from the masthead).
+  // Esc closes the guide only when it was reopened from Settings.
   useEffect(() => {
+    if (!onClose) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
@@ -373,13 +372,6 @@ export function Onboarding({
       <div className="onboarding-welcome-actions">
         <button type="button" className="btn btn-primary btn-large" onClick={() => setStep('flow')}>
           Set up my cue
-        </button>
-        <button type="button" className="btn btn-ink-outline" onClick={() => void onLoadDemo()}>
-          <Icon name="music" size={18} />
-          Try the demo cue
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={onClose}>
-          Skip for now
         </button>
       </div>
     </div>
@@ -700,15 +692,17 @@ export function Onboarding({
               Step {stepNumber} of {steps.length}
             </span>
           )}
-          <button
-            type="button"
-            className="icon-btn icon-btn-ink onboarding-close"
-            onClick={onClose}
-            aria-label="Close setup guide"
-            title="Close setup guide"
-          >
-            <Icon name="close" size={18} />
-          </button>
+          {onClose && (
+            <button
+              type="button"
+              className="icon-btn icon-btn-ink onboarding-close"
+              onClick={onClose}
+              aria-label="Close setup guide"
+              title="Close setup guide"
+            >
+              <Icon name="close" size={18} />
+            </button>
+          )}
         </header>
         {step !== 'welcome' && (
           <div className="onboarding-progress" aria-hidden="true">

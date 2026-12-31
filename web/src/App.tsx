@@ -123,6 +123,7 @@ export default function App() {
   const [now, setNow] = useState(() => Date.now());
   const [showcase, setShowcase] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardingClosable, setOnboardingClosable] = useState(false);
 
   const localTz = useMemo(() => localTimeZone(), []);
 
@@ -171,7 +172,10 @@ export default function App() {
         setTracks(savedTracks);
         setCues(savedCues);
         setTab(savedTab === 'library' ? 'library' : savedTab === 'settings' ? 'settings' : 'stage');
-        if (!savedOnboardingDone && savedCues.length === 0) setShowOnboarding(true);
+        if (!savedOnboardingDone && savedCues.length === 0) {
+          setOnboardingClosable(false);
+          setShowOnboarding(true);
+        }
         if (isDraftLike(savedDraft)) {
           setDraft(savedDraft);
         } else {
@@ -610,29 +614,19 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
 
-  const markOnboardingDone = useCallback(() => {
-    void setSetting('onboardingDone', true).catch(() => undefined);
-  }, []);
-
   const handleShowGuide = useCallback(() => {
     previewPlayer.stop();
     engine.stop();
     setToast(null);
+    setOnboardingClosable(true);
     setShowOnboarding(true);
   }, [engine]);
 
   const handleOnboardingClose = useCallback(() => {
-    markOnboardingDone();
     previewPlayer.stop();
+    setOnboardingClosable(false);
     setShowOnboarding(false);
-  }, [markOnboardingDone]);
-
-  const handleOnboardingDemo = useCallback(async () => {
-    markOnboardingDone();
-    previewPlayer.stop();
-    setShowOnboarding(false);
-    await handleLoadDemo();
-  }, [handleLoadDemo, markOnboardingDone]);
+  }, []);
 
   const handleImportForOnboarding = useCallback(
     (file: File) => importAudio(file, 'library'),
@@ -680,6 +674,7 @@ export default function App() {
         setAttempted(false);
         setTab('stage');
         previewPlayer.stop();
+        setOnboardingClosable(false);
         setShowOnboarding(false);
         notify('success', 'Cue saved. Arm it on the Stage when you are ready.');
         window.scrollTo(0, 0);
@@ -726,8 +721,7 @@ export default function App() {
         previewDisabled={cuePlaybackActive}
         onImport={handleImportForOnboarding}
         onComplete={handleOnboardingComplete}
-        onLoadDemo={() => void handleOnboardingDemo()}
-        onClose={handleOnboardingClose}
+        onClose={onboardingClosable ? handleOnboardingClose : undefined}
       />
     );
   }

@@ -22,6 +22,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.6",
+          "date": "2026-12-31T16:05:00Z",
+          "localizedDescription": "Simpler setup guide: first start only offers setup (no skip, no demo shortcut) and the iOS welcome screen is now a native static screen without scrolling. Reopen the guide from Setup guide on the Stage.",
+          "downloadURL": "https://github.com/SupiDupiToll/NewYearMusic/releases/download/v1.6/NYM.ipa",
+          "size": 2326995,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.5",
           "date": "2026-12-31T15:55:00Z",
           "localizedDescription": "Adds a setup guide (onboarding) on first start: choose flow and songs, set the target mark and time, review and save. Reopen it any time with Setup guide on the Stage. Also includes the Showcase finale fix from 1.4.",

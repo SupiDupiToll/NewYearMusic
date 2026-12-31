@@ -3,6 +3,7 @@ import SwiftUI
 /// First-run setup guide. Walks through flow, songs, target mark, target time
 /// and review, then saves the cue and brings the user to the Stage.
 struct OnboardingView: View {
+    let allowsDismiss: Bool
     let onFinish: () -> Void
 
     @Environment(CueStore.self) private var store
@@ -135,128 +136,58 @@ struct OnboardingView: View {
     // MARK: - Welcome
 
     private var welcomeView: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color.stageRaised,
-                    Color.stageInk,
-                    Color(red: 7.0 / 255.0, green: 19.0 / 255.0, blue: 31.0 / 255.0)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+        VStack(spacing: 0) {
+            Spacer(minLength: 24)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "music.note")
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(Color.inkOnPaper)
-                            .frame(width: 40, height: 40)
-                            .background(Circle().fill(Color.copper))
-                            .accessibilityHidden(true)
-                        Text("NYM")
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
-                            .foregroundStyle(Color.stagePaper)
-                    }
+            VStack(spacing: 14) {
+                Image(systemName: "music.note")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(Color.inkOnPaper)
+                    .frame(width: 72, height: 72)
+                    .background(Circle().fill(Color.copper))
+                    .accessibilityHidden(true)
+                    .padding(.bottom, 6)
 
-                    Text("Music at the exact right moment.")
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color.stagePaper)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+                Text("NYM")
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .foregroundStyle(.primary)
 
-                    Text("Tell NYM which songs to play and when the moment should happen. It calculates the start time and plays the right part at the right second.")
-                        .font(.body)
-                        .foregroundStyle(Color.stageMuted)
-                        .fixedSize(horizontal: false, vertical: true)
+                Text("Music at the exact right moment")
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.center)
 
-                    VStack(alignment: .leading, spacing: 16) {
-                        welcomeStep(
-                            number: "1",
-                            icon: "slider.horizontal.3",
-                            title: "Choose your flow",
-                            detail: "One song with a target mark, or an intro and an outro."
-                        )
-                        welcomeStep(
-                            number: "2",
-                            icon: "music.note.list",
-                            title: "Pick songs and time",
-                            detail: "Choose or import songs, set the target mark and the target time."
-                        )
-                        welcomeStep(
-                            number: "3",
-                            icon: "timer",
-                            title: "Save and arm",
-                            detail: "NYM shows the countdown and starts automatically. Showcase keeps only the timer on screen."
-                        )
-                    }
-                    .padding(.top, 2)
-
-                    if let saveError {
-                        Label(saveError, systemImage: "exclamationmark.triangle.fill")
-                            .font(.subheadline)
-                            .foregroundStyle(Color.copper)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    VStack(spacing: 10) {
-                        Button("Set up my cue") {
-                            saveError = nil
-                            step = .flow
-                        }
-                        .buttonStyle(StageButtonStyle(kind: .primary))
-
-                        Button {
-                            startDemo()
-                        } label: {
-                            Label("Try the demo cue", systemImage: "sparkles")
-                        }
-                        .buttonStyle(StageButtonStyle(kind: .secondary))
-
-                        Button("Skip for now") {
-                            onFinish()
-                        }
-                        .buttonStyle(StageButtonStyle(kind: .quiet))
-                    }
-                    .padding(.top, 4)
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 32)
-                .padding(.bottom, 32)
-                .frame(maxWidth: 560, alignment: .leading)
-                .frame(maxWidth: .infinity)
-            }
-        }
-    }
-
-    private func welcomeStep(number: String, icon: String, title: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(number)
-                .font(.system(.footnote, design: .rounded, weight: .bold))
-                .foregroundStyle(Color.stageInk)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(Color.stagePaper))
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Image(systemName: icon)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.copper)
-                        .accessibilityHidden(true)
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.stagePaper)
-                }
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(Color.stageMuted)
+                Text("Choose songs, set the target time, and NYM plays the right part at the right second.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 32)
+
+            Spacer(minLength: 24)
+
+            Button {
+                step = .flow
+            } label: {
+                Text("Set up my cue")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(Color.signal)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 20)
         }
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemGroupedBackground).ignoresSafeArea())
+        .overlay(alignment: .topTrailing) {
+            if allowsDismiss {
+                Button("Close") { onFinish() }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+            }
+        }
     }
 
     // MARK: - Step form
@@ -281,8 +212,10 @@ struct OnboardingView: View {
             .navigationTitle(stepTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Skip") { onFinish() }
+                if allowsDismiss {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close") { onFinish() }
+                    }
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -707,16 +640,6 @@ struct OnboardingView: View {
     }
 
     // MARK: - Actions
-
-    private func startDemo() {
-        do {
-            _ = try store.addDemoCue()
-            saveError = nil
-            onFinish()
-        } catch {
-            saveError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-        }
-    }
 
     private func save() {
         if draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
