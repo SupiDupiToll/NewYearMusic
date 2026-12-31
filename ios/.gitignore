@@ -12,6 +12,10 @@ xcuserdata/
 *.dSYM
 *.xcarchive
 
+# xtool build output and BSP state
+.bsp/
+xtool/
+
 # macOS
 .DS_Store
 
