@@ -1,6 +1,6 @@
 import type { AppSettings, Cue, Track } from './types';
 
-const DB_NAME = 'punktlandung';
+const DB_NAME = 'newyearmusic';
 const DB_VERSION = 1;
 
 let dbPromise: Promise<IDBDatabase> | null = null;

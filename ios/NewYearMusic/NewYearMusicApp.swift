@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 @MainActor
-struct PunktlandungApp: App {
+struct NewYearMusicApp: App {
     @State private var store: CueStore
     @State private var engine: PlaybackEngine
 

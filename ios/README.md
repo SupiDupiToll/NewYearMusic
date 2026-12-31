@@ -1,4 +1,4 @@
-# Punktlandung – native iOS-App
+# NYM (NewYearMusic) – native iOS-App
 
 Native iPhone-App (SwiftUI, iOS 17+), die lokale Audiodateien zeitgenau auf einen frei wählbaren Zeitpunkt legt.
 
@@ -17,9 +17,9 @@ Native iPhone-App (SwiftUI, iOS 17+), die lokale Audiodateien zeitgenau auf eine
 
 ## Starten
 
-1. `ios/Punktlandung.xcodeproj` in Xcode öffnen.
-2. Oben das Schema **Punktlandung** und als Ziel einen iPhone-Simulator (z. B. iPhone 15) oder ein angeschlossenes iPhone wählen.
-3. Für ein echtes Gerät: Target **Punktlandung** → Tab **Signing & Capabilities** → unter *Team* dein Entwicklungsteam wählen. Die Bundle-ID `de.punktlandung.app` kann bei Bedarf auf eine eigene ID umgestellt werden. Für den Simulator ist kein Team nötig.
+1. `ios/NewYearMusic.xcodeproj` in Xcode öffnen.
+2. Oben das Schema **NewYearMusic** und als Ziel einen iPhone-Simulator (z. B. iPhone 15) oder ein angeschlossenes iPhone wählen.
+3. Für ein echtes Gerät: Target **NewYearMusic** → Tab **Signing & Capabilities** → unter *Team* dein Entwicklungsteam wählen. Die Bundle-ID `de.newyearmusic.app` kann bei Bedarf auf eine eigene ID umgestellt werden. Für den Simulator ist kein Team nötig.
 4. **Run** (`⌘R`).
 5. In der App auf **Beispiel-Cue laden** tippen: Die beiden gebündelten Demo-Songs werden importiert und ein Cue „Demo: Mitternacht“ mit Ziel in rund 40 Sekunden angelegt. Mit **Scharf schalten** startet das Intro automatisch und geht am Zielpunkt sample-genau ins Outro über.
 
@@ -27,13 +27,13 @@ Alternativ einen eigenen Cue anlegen: **+** in der Toolbar → Titel, Ablauf (�
 
 ### Tests
 
-- In Xcode: `⌘U` (Schema Punktlandung, Test-Target `PunktlandungTests`).
+- In Xcode: `⌘U` (Schema NewYearMusic, Test-Target `NewYearMusicTests`).
 - Auf der Kommandozeile:
 
 ```sh
 xcodebuild test \
-  -project Punktlandung.xcodeproj \
-  -scheme Punktlandung \
+  -project NewYearMusic.xcodeproj \
+  -scheme NewYearMusic \
   -destination 'platform=iOS Simulator,name=iPhone 15'
 ```
 
@@ -51,9 +51,9 @@ Prüft die Projektstruktur (`project.pbxproj`, Scheme, Build-Dateien, Dateipfade
 
 ```
 ios/
-  Punktlandung.xcodeproj/            Xcode-Projekt (Scheme „Punktlandung“ geteilt)
-  Punktlandung/
-    PunktlandungApp.swift            Einstieg, erzeugt Store + Engine
+  NewYearMusic.xcodeproj/            Xcode-Projekt (Scheme „NewYearMusic“ geteilt)
+  NewYearMusic/
+    NewYearMusicApp.swift            Einstieg, erzeugt Store + Engine
     Models/Track.swift               Song-Metadaten inkl. 240 Wellenform-Peaks
     Models/Cue.swift                 Cue, CueTiming, CueMode
     Models/CuePlan.swift             Plan, Quellen, Late-Optionen, Formatierung
@@ -72,7 +72,7 @@ ios/
     Resources/Demo/                  night-signal.mp3, first-light.mp3
     Assets.xcassets/                 AppIcon, AccentColor, LaunchBackground
     Info.plist                       UIBackgroundModes audio, LaunchScreen, u. a.
-  PunktlandungTests/CuePlannerTests.swift
+  NewYearMusicTests/CuePlannerTests.swift
   tools/generate_xcodeproj.py        erzeugt die project.pbxproj deterministisch
   tools/generate_icon.py             erzeugt AppIcon-1024.png (RGB, ohne Alpha)
   tools/generate_demo_audio.py       synthetisiert die Demo-Tracks (WAV)
@@ -109,13 +109,13 @@ ios/
 - **Warten vor dem Start (Stille):** Der Idle-Timer ist deaktiviert, solange der Cue `armed` oder `playing` ist. Beim Scharfschalten wird eine lokale Mitteilung zur Startzeit angefragt und geplant. Für Wartezeiten ≤ 25 s wird zusätzlich ein `beginBackgroundTask` angefordert. Wird die App während der Stille suspendiert, startet der Ton nicht heimlich im Hintergrund; beim Zurückkehren plant die App aus der aktuellen Wanduhr neu (Einstieg ins laufende Intro/den Song oder „Zielpunkt vorbei“).
 - **Suspendierungserkennung:** Der 200-ms-Ticker und `handleForeground()` (bei `scenePhase == .active`) erkennen eine Lücke von mehr als 1,5 s zwischen zwei Ticks. Dann wird die Wiedergabe aus der aktuellen Uhrzeit neu geplant bzw. ein verpasster Zeitpunkt gemeldet.
 - **Unterbrechung (z. B. Anruf):** `AVAudioSession.interruptionNotification` pausiert die Engine und setzt den Status auf „Unterbrochen“. Endet die Unterbrechung mit `.shouldResume`, wird aus der Wanduhr neu geplant; ohne Resume oder nach einem verpassten Zielpunkt wird ehrlich „Zielpunkt vorbei“ gemeldet. `AVAudioEngineConfigurationChange` und `mediaServicesWereReset` führen ebenfalls zu einem Resync.
-- **Sperrbildschirm:** `MPNowPlayingInfoCenter` zeigt Titel, Rolle, Cue-Titel, Dauer und Fortschritt. Von den Fernbedienungsbefehlen ist nur **Stoppen** aktiv; Play/Pause/Spulen sind deaktiviert, weil Pausieren die Punktlandung zerstören würde.
+- **Sperrbildschirm:** `MPNowPlayingInfoCenter` zeigt Titel, Rolle, Cue-Titel, Dauer und Fortschritt. Von den Fernbedienungsbefehlen ist nur **Stoppen** aktiv; Play/Pause/Spulen sind deaktiviert, weil Pausieren den Zieltreffer zerstören würde.
 - **App beendet:** Eine laufende Wiedergabe wird nach einem Neustart nicht automatisch fortgesetzt. Der gespeicherte Cue erscheint je nach Uhrzeit als „Bereit“, „Zielpunkt vorbei“ oder „Beendet“.
 
 ### Datenhaltung
 
-- `Application Support/Punktlandung/state.json` (atomar geschrieben) mit `tracks`, `cues`, `activeCueID`.
-- Audiodateien unter `Application Support/Punktlandung/Audio/<uuid>.<endung>`; die JSON-Datei enthält nur Metadaten und den relativen Pfad.
+- `Application Support/NewYearMusic/state.json` (atomar geschrieben) mit `tracks`, `cues`, `activeCueID`.
+- Audiodateien unter `Application Support/NewYearMusic/Audio/<uuid>.<endung>`; die JSON-Datei enthält nur Metadaten und den relativen Pfad.
 - Beim Import: sicherheitsbezogener Zugriff (`startAccessingSecurityScopedResource`), Größen-/Dauerprüfung, Kopie in den App-Ordner, Analyse mit `AVAudioFile` in 32k-Blöcken (Dauer, Samplerate, Kanäle, 240 Peaks).
 - Ein Song kann nur gelöscht werden, wenn ihn kein Cue verwendet. Das Speichern eines Cues macht ihn aktiv und stoppt eine laufende Wiedergabe; Löschen des aktiven Cues stoppt sie ebenfalls.
 - Ist `state.json` beschädigt, bleibt sie unangetastet, bis der Nutzer einen Cue speichert oder einen Song importiert; die Bibliothek startet leer mit einem Hinweis.
@@ -142,7 +142,7 @@ Diese Umgebung ist Linux ohne Xcode, ohne iOS-SDK und ohne Swift-Compiler. Daher
 
 - **Nicht kompiliert, nicht gebaut, nicht im Simulator gestartet.** SwiftUI-Layout, Dynamic Type, Dark/Light-Modus, der tatsächliche App-Icon-Zuschnitt und alle Laufzeitpfade sind ungeprüft.
 - **Nicht akustisch getestet:** Host-Zeit-Scheduling, Latenzausgleich, Intro→Outro-Übergang, Hintergrundwiedergabe, Sperrbildschirm-Steuerung, Unterbrechungen und lokale Mitteilungen wurden nur anhand der APIs und des Plans entworfen.
-- **Unit-Tests geschrieben, aber nicht ausgeführt:** `PunktlandungTests/CuePlannerTests.swift` ist nicht gelaufen. Die Logik wurde manuell gegen die Testfälle geprüft; Tippfehler oder Compilerfehler in Swift sind trotz sorgfältiger Durchsicht möglich.
+- **Unit-Tests geschrieben, aber nicht ausgeführt:** `NewYearMusicTests/CuePlannerTests.swift` ist nicht gelaufen. Die Logik wurde manuell gegen die Testfälle geprüft; Tippfehler oder Compilerfehler in Swift sind trotz sorgfältiger Durchsicht möglich.
 - **Xcode-Projekt:** `project.pbxproj` wurde per Python erzeugt und statisch validiert (Referenzen, Build-Phasen, Gruppen, Settings, Scheme, Info.plist, Assets). Ein Öffnen in Xcode ist offen. Falls Xcode eine Kleinigkeit am generierten Projekt beanstandet, lässt es sich mit `python3 tools/generate_xcodeproj.py` reproduzierbar neu erzeugen.
 - **Bekannte Entwurfsgrenzen:** Die Suspendierungserkennung basiert auf einer 1,5-s-Lücke im Ticker; wenn iOS den Ticker im Hintergrund trotz laufenden Audios länger als 1,5 s verzögert, kann es beim Zurückkehren zu einem unnötigen Resync kommen. Nach einem verpassten Zielpunkt gibt es bewusst keinen automatischen Start. „Im Takt fortsetzen“ ist nur innerhalb der Outro-Dauer verfügbar.
 

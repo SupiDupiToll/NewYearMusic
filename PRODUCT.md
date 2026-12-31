@@ -16,7 +16,7 @@ Menschen, die einen bestimmten Musikmoment genau zur richtigen Uhrzeit brauchen:
 
 ## Product Purpose
 
-„Punktlandung“ legt eine oder zwei lokale Audiodateien so auf einen frei wählbaren Zeitpunkt, dass ein gewählter Moment im Song – etwa der Drop – genau dann erklingt. Alternativ läuft ein Intro genau bis zum Zeitpunkt und ein Outro startet im selben Augenblick. Die App berechnet Start- und Einstiegszeiten selbst, zeigt einen klaren Countdown und sagt jederzeit, welcher Song gerade läuft.
+„NYM“ (NewYearMusic) legt eine oder zwei lokale Audiodateien so auf einen frei wählbaren Zeitpunkt, dass ein gewählter Moment im Song – etwa der Drop – genau dann erklingt. Alternativ läuft ein Intro genau bis zum Zeitpunkt und ein Outro startet im selben Augenblick. Die App berechnet Start- und Einstiegszeiten selbst, zeigt einen klaren Countdown und sagt jederzeit, welcher Song gerade läuft.
 
 ## Positioning
 
@@ -38,7 +38,7 @@ Vorbereitung und Betrieb zu Hause, im Studio, auf einer Feier oder unterwegs. Di
 
 ## Brand Commitments
 
-Name: „Punktlandung“. Deutschsprachige Oberfläche, Du-Form, kurze direkte Handlungslabels. Keine erfundenen Erfolgszahlen, Bewertungen oder Prominenz.
+Name: „NYM“ (NewYearMusic). Deutschsprachige Oberfläche, Du-Form, kurze direkte Handlungslabels. Keine erfundenen Erfolgszahlen, Bewertungen oder Prominenz.
 
 ## Evidence on Hand
 
@@ -49,7 +49,7 @@ Name: „Punktlandung“. Deutschsprachige Oberfläche, Du-Form, kurze direkte H
 ## Product Principles
 
 1. Der Zeitpunkt ist Gesetz: Jede Anzeige und jeder Ton folgt derselben Zeitrechnung.
-2. Ehrlichkeit vor Show: Ein verpasster Moment wird nicht als gehaltene Punktlandung verkauft.
+2. Ehrlichkeit vor Show: Ein verpasster Moment wird nicht als gehaltener Zieltreffer verkauft.
 3. Zwei Schritte bis zum Cue: Song wählen, Zeitpunkt setzen, scharf schalten.
 4. Ruhe im Betrieb: Große Ablesbarkeit, klare aktive Rolle, keine Ablenkung kurz vor dem Ziel.
 5. Lokal und besitzbar: Dateien und Einstellungen bleiben bei den Nutzer:innen.

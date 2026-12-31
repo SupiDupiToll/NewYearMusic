@@ -16,10 +16,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PROJECT = ROOT / "Punktlandung.xcodeproj"
+PROJECT = ROOT / "NewYearMusic.xcodeproj"
 PBX = PROJECT / "project.pbxproj"
-SCHEME = PROJECT / "xcshareddata" / "xcschemes" / "Punktlandung.xcscheme"
-PLIST = ROOT / "Punktlandung" / "Info.plist"
+SCHEME = PROJECT / "xcshareddata" / "xcschemes" / "NewYearMusic.xcscheme"
+PLIST = ROOT / "NewYearMusic" / "Info.plist"
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -61,8 +61,8 @@ def main() -> int:
         check(ref in file_ref_paths, f"Build-Datei {name} verweist auf unbekannte FileReference {ref}")
 
     # 3. Dateipfade gegen Dateisystem pruefen (Gruppenpfade beachten).
-    app_group_match = re.search(r"([0-9A-F]{24}) /\* Punktlandung \*/ = \{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = \((.*?)\);\n\t\t\tpath = Punktlandung;", text, flags=re.S)
-    tests_group_match = re.search(r"([0-9A-F]{24}) /\* PunktlandungTests \*/ = \{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = \((.*?)\);\n\t\t\tpath = PunktlandungTests;", text, flags=re.S)
+    app_group_match = re.search(r"([0-9A-F]{24}) /\* NewYearMusic \*/ = \{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = \((.*?)\);\n\t\t\tpath = NewYearMusic;", text, flags=re.S)
+    tests_group_match = re.search(r"([0-9A-F]{24}) /\* NewYearMusicTests \*/ = \{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = \((.*?)\);\n\t\t\tpath = NewYearMusicTests;", text, flags=re.S)
     check(app_group_match is not None, "App-Gruppe nicht gefunden")
     check(tests_group_match is not None, "Test-Gruppe nicht gefunden")
 
@@ -70,7 +70,7 @@ def main() -> int:
     if app_group_match:
         for fid in re.findall(r"([0-9A-F]{24})", app_group_match.group(2)):
             if fid in file_ref_paths:
-                path = ROOT / "Punktlandung" / file_ref_paths[fid]
+                path = ROOT / "NewYearMusic" / file_ref_paths[fid]
                 check(path.exists(), f"App-Datei fehlt: {path.relative_to(ROOT)}")
                 checked_files.add(str(path.relative_to(ROOT)))
             else:
@@ -78,14 +78,14 @@ def main() -> int:
     if tests_group_match:
         for fid in re.findall(r"([0-9A-F]{24})", tests_group_match.group(2)):
             if fid in file_ref_paths:
-                path = ROOT / "PunktlandungTests" / file_ref_paths[fid]
+                path = ROOT / "NewYearMusicTests" / file_ref_paths[fid]
                 check(path.exists(), f"Test-Datei fehlt: {path.relative_to(ROOT)}")
                 checked_files.add(str(path.relative_to(ROOT)))
             else:
                 errors.append(f"Test-Gruppe enthaelt unbekannte ID {fid}")
 
-    # 4. Jede Swift-Datei unter Punktlandung/ und PunktlandungTests/ muss im Projekt sein.
-    disk_swift = {str(p.relative_to(ROOT)) for p in ROOT.rglob("*.swift") if "Punktlandung" in p.parts and ".xcodeproj" not in p.parts}
+    # 4. Jede Swift-Datei unter NewYearMusic/ und NewYearMusicTests/ muss im Projekt sein.
+    disk_swift = {str(p.relative_to(ROOT)) for p in ROOT.rglob("*.swift") if "NewYearMusic" in p.parts and ".xcodeproj" not in p.parts}
     missing_in_proj = sorted(disk_swift - checked_files)
     check(not missing_in_proj, f"Swift-Dateien nicht im Projekt referenziert: {missing_in_proj}")
 
@@ -97,27 +97,27 @@ def main() -> int:
 
     app_sources_phase = ids_between("/* Begin PBXSourcesBuildPhase section */", "/* End PBXSourcesBuildPhase section */")
     app_build_refs = {ref for bid, name, phase, ref in build_files if phase == "Sources"}
-    app_source_paths = {p for p in checked_files if p.startswith("Punktlandung/") and p.endswith(".swift")}
+    app_source_paths = {p for p in checked_files if p.startswith("NewYearMusic/") and p.endswith(".swift")}
     check(len(app_build_refs) == len(app_source_paths) + 1, f"Sources-Build-Dateien unerwartet: {len(app_build_refs)} vs. {len(app_source_paths) + 1}")
 
     resource_refs = {ref for bid, name, phase, ref in build_files if phase == "Resources"}
-    resource_paths = {ROOT / "Punktlandung" / file_ref_paths[r] for r in resource_refs if r in file_ref_paths}
+    resource_paths = {ROOT / "NewYearMusic" / file_ref_paths[r] for r in resource_refs if r in file_ref_paths}
     expected_resources = {
-        ROOT / "Punktlandung" / "Assets.xcassets",
-        ROOT / "Punktlandung" / "Resources" / "Demo" / "night-signal.mp3",
-        ROOT / "Punktlandung" / "Resources" / "Demo" / "first-light.mp3",
+        ROOT / "NewYearMusic" / "Assets.xcassets",
+        ROOT / "NewYearMusic" / "Resources" / "Demo" / "night-signal.mp3",
+        ROOT / "NewYearMusic" / "Resources" / "Demo" / "first-light.mp3",
     }
     check(resource_paths == expected_resources, f"Ressourcen weichen ab: {sorted(str(p.relative_to(ROOT)) for p in resource_paths)}")
 
     # 6. Pflicht-Build-Settings
     for needle in [
-        "PRODUCT_BUNDLE_IDENTIFIER = de.punktlandung.app;",
+        "PRODUCT_BUNDLE_IDENTIFIER = de.newyearmusic.app;",
         "IPHONEOS_DEPLOYMENT_TARGET = 17.0;",
         "TARGETED_DEVICE_FAMILY = 1;",
-        "INFOPLIST_FILE = Punktlandung/Info.plist;",
+        "INFOPLIST_FILE = NewYearMusic/Info.plist;",
         "ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;",
-        "TEST_HOST = \"$(BUILT_PRODUCTS_DIR)/Punktlandung.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Punktlandung\";",
+        "TEST_HOST = \"$(BUILT_PRODUCTS_DIR)/NewYearMusic.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NewYearMusic\";",
         "BUNDLE_LOADER = \"$(TEST_HOST)\";",
         "productType = \"com.apple.product-type.application\";",
         "productType = \"com.apple.product-type.bundle.unit-test\";",
@@ -133,8 +133,8 @@ def main() -> int:
     # 8. Scheme
     scheme_text = SCHEME.read_text(encoding="utf-8")
     tree = ET.fromstring(scheme_text)
-    app_id_match = re.search(r"/\* Begin PBXNativeTarget section \*/.*?([0-9A-F]{24}) /\* Punktlandung \*/ = \{\n\t\t\tisa = PBXNativeTarget;", text, flags=re.S)
-    test_id_match = re.search(r"([0-9A-F]{24}) /\* PunktlandungTests \*/ = \{\n\t\t\tisa = PBXNativeTarget;", text)
+    app_id_match = re.search(r"/\* Begin PBXNativeTarget section \*/.*?([0-9A-F]{24}) /\* NewYearMusic \*/ = \{\n\t\t\tisa = PBXNativeTarget;", text, flags=re.S)
+    test_id_match = re.search(r"([0-9A-F]{24}) /\* NewYearMusicTests \*/ = \{\n\t\t\tisa = PBXNativeTarget;", text)
     check(app_id_match is not None, "App-Target nicht gefunden")
     check(test_id_match is not None, "Test-Target nicht gefunden")
     if app_id_match and test_id_match:
@@ -143,7 +143,7 @@ def main() -> int:
         check(test_id in scheme_text, "Test-Target-ID fehlt im Scheme")
         check(tree.find(".//TestAction/Testables/TestableReference") is not None, "Testable fehlt im Scheme")
         for ref in tree.findall(".//BuildableReference"):
-            check(ref.attrib.get("ReferencedContainer") == "container:Punktlandung.xcodeproj", "Falscher Container im Scheme")
+            check(ref.attrib.get("ReferencedContainer") == "container:NewYearMusic.xcodeproj", "Falscher Container im Scheme")
         scheme_has_app_build = any(
             e.attrib.get("BlueprintIdentifier") == app_id and e.attrib.get("buildForRunning") == "YES"
             for e in tree.findall(".//BuildActionEntry/BuildableReference/..")
@@ -157,18 +157,18 @@ def main() -> int:
     with PLIST.open("rb") as handle:
         plist = plistlib.load(handle)
     check(plist.get("UIBackgroundModes") == ["audio"], "UIBackgroundModes audio fehlt")
-    check(plist.get("CFBundleDisplayName") == "Punktlandung", "CFBundleDisplayName falsch")
+    check(plist.get("CFBundleDisplayName") == "NYM", "CFBundleDisplayName falsch")
     check(plist.get("ITSAppUsesNonExemptEncryption") is False, "ITSAppUsesNonExemptEncryption muss false sein")
     check("UILaunchScreen" in plist, "UILaunchScreen fehlt")
     check("UISupportedInterfaceOrientations" in plist, "Orientierungen fehlen")
 
     # 10. Asset-Kataloge
-    for path in ROOT.glob("Punktlandung/Assets.xcassets/**/Contents.json"):
+    for path in ROOT.glob("NewYearMusic/Assets.xcassets/**/Contents.json"):
         try:
             json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001
             errors.append(f"Ungueltiges JSON: {path.relative_to(ROOT)}: {exc}")
-    icon = ROOT / "Punktlandung/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
+    icon = ROOT / "NewYearMusic/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
     check(icon.exists() and icon.stat().st_size > 1000, "AppIcon-1024.png fehlt")
     if icon.exists():
         header = icon.read_bytes()[:24]
@@ -239,7 +239,7 @@ def main() -> int:
 
     # 12. Demo-Dateien
     for name in ("night-signal.mp3", "first-light.mp3"):
-        p = ROOT / "Punktlandung" / "Resources" / "Demo" / name
+        p = ROOT / "NewYearMusic" / "Resources" / "Demo" / name
         check(p.exists() and p.stat().st_size > 100_000, f"Demo-Audio fehlt oder zu klein: {name}")
 
     print(f"Gepruefte Dateien: {len(checked_files)} | Swift-Dateien: {len(disk_swift)} | Build-Dateien: {len(build_files)}")

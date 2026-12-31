@@ -595,7 +595,7 @@ export default function App() {
       <div className="app-shell">
         <div className="boot" role="status" aria-live="polite">
           <BrandMark size={44} />
-          <p className="boot-name">Punktlandung</p>
+          <p className="boot-name">NYM</p>
           <p className="boot-text">Bibliothek wird geladen…</p>
         </div>
       </div>
@@ -607,7 +607,7 @@ export default function App() {
       <header className="masthead">
         <div className="brand">
           <BrandMark size={32} />
-          <span className="brand-name">Punktlandung</span>
+          <span className="brand-name">NYM</span>
         </div>
         <nav className="tabs" aria-label="Hauptbereiche">
           <button

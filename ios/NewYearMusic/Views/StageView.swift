@@ -266,7 +266,7 @@ private struct StageCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Lege einen Song und den Zeitpunkt fest. Punktlandung startet so, dass die Zielmarke genau dann erklingt – oder das Intro genau zum Zielpunkt endet und das Outro im selben Moment beginnt.")
+            Text("Lege einen Song und den Zeitpunkt fest. NYM startet so, dass die Zielmarke genau dann erklingt – oder das Intro genau zum Zielpunkt endet und das Outro im selben Moment beginnt.")
                 .font(.body)
                 .foregroundStyle(Color.stageMuted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -574,7 +574,7 @@ private struct StageCard: View {
                 StageActionButton(title: "Stoppen", systemImage: "stop.fill", kind: .secondary) {
                     engine.stop()
                 }
-                StageHint(systemImage: "info.circle", text: "Die Audio-Ausgabe ist unterbrochen. Sobald sie zurück ist, richtet Punktlandung die Wiedergabe an der aktuellen Uhrzeit aus.")
+                StageHint(systemImage: "info.circle", text: "Die Audio-Ausgabe ist unterbrochen. Sobald sie zurück ist, richtet NYM die Wiedergabe an der aktuellen Uhrzeit aus.")
             }
 
         case .late, .finished:
@@ -948,7 +948,7 @@ private struct HowItWorksPanel: View {
     private let steps: [Step] = [
         Step(title: "Song wählen", detail: "Ein Song mit Zielmarke oder Intro und Outro.", icon: "music.note"),
         Step(title: "Zeitpunkt setzen", detail: "Datum und Uhrzeit sind frei – nicht nur Silvester.", icon: "calendar"),
-        Step(title: "Scharf schalten", detail: "Punktlandung berechnet Start und Übergabe selbst.", icon: "timer")
+        Step(title: "Scharf schalten", detail: "NYM berechnet Start und Übergabe selbst.", icon: "timer")
     ]
 
     var body: some View {

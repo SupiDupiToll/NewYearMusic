@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt deterministisch das Xcode-Projekt `Punktlandung.xcodeproj`.
+"""Erzeugt deterministisch das Xcode-Projekt `NewYearMusic.xcodeproj`.
 
 Ruby/xcodeproj ist in dieser Umgebung nicht verfuegbar; daher wird die
 project.pbxproj direkt geschrieben. Alle Objekt-IDs sind aus dem Pfad
@@ -12,42 +12,42 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # .../ios
-PROJECT_NAME = "Punktlandung"
-APP = "Punktlandung"
-TESTS = "PunktlandungTests"
-BUNDLE_ID = "de.punktlandung.app"
+PROJECT_NAME = "NewYearMusic"
+APP = "NewYearMusic"
+TESTS = "NewYearMusicTests"
+BUNDLE_ID = "de.newyearmusic.app"
 DEPLOYMENT_TARGET = "17.0"
 SWIFT_VERSION = "5.0"
 
 # Alle Quellen und Ressourcen relativ zu ios/.
 APP_SOURCES = [
-    "Punktlandung/PunktlandungApp.swift",
-    "Punktlandung/Models/Track.swift",
-    "Punktlandung/Models/Cue.swift",
-    "Punktlandung/Models/CuePlan.swift",
-    "Punktlandung/Timing/CuePlanner.swift",
-    "Punktlandung/Persistence/CueStore.swift",
-    "Punktlandung/Audio/AudioLibrary.swift",
-    "Punktlandung/Audio/PlaybackEngine.swift",
-    "Punktlandung/Design/Theme.swift",
-    "Punktlandung/Views/RootView.swift",
-    "Punktlandung/Views/StageView.swift",
-    "Punktlandung/Views/CueEditorView.swift",
-    "Punktlandung/Views/TrackPickerView.swift",
-    "Punktlandung/Views/WaveformPicker.swift",
-    "Punktlandung/Views/TimelineView.swift",
-    "Punktlandung/Views/LibraryView.swift",
+    "NewYearMusic/NewYearMusicApp.swift",
+    "NewYearMusic/Models/Track.swift",
+    "NewYearMusic/Models/Cue.swift",
+    "NewYearMusic/Models/CuePlan.swift",
+    "NewYearMusic/Timing/CuePlanner.swift",
+    "NewYearMusic/Persistence/CueStore.swift",
+    "NewYearMusic/Audio/AudioLibrary.swift",
+    "NewYearMusic/Audio/PlaybackEngine.swift",
+    "NewYearMusic/Design/Theme.swift",
+    "NewYearMusic/Views/RootView.swift",
+    "NewYearMusic/Views/StageView.swift",
+    "NewYearMusic/Views/CueEditorView.swift",
+    "NewYearMusic/Views/TrackPickerView.swift",
+    "NewYearMusic/Views/WaveformPicker.swift",
+    "NewYearMusic/Views/TimelineView.swift",
+    "NewYearMusic/Views/LibraryView.swift",
 ]
 APP_RESOURCES = [
-    "Punktlandung/Assets.xcassets",
-    "Punktlandung/Resources/Demo/night-signal.mp3",
-    "Punktlandung/Resources/Demo/first-light.mp3",
+    "NewYearMusic/Assets.xcassets",
+    "NewYearMusic/Resources/Demo/night-signal.mp3",
+    "NewYearMusic/Resources/Demo/first-light.mp3",
 ]
 APP_SUPPORT_FILES = [
-    "Punktlandung/Info.plist",
+    "NewYearMusic/Info.plist",
 ]
 TEST_SOURCES = [
-    "PunktlandungTests/CuePlannerTests.swift",
+    "NewYearMusicTests/CuePlannerTests.swift",
 ]
 
 
@@ -96,8 +96,8 @@ def build() -> None:
         "project": oid("PBXProject"),
         "main_group": oid("group:main"),
         "products_group": oid("group:Products"),
-        "app_group": oid("group:Punktlandung"),
-        "tests_group": oid("group:PunktlandungTests"),
+        "app_group": oid("group:NewYearMusic"),
+        "tests_group": oid("group:NewYearMusicTests"),
         "app_product": oid("product:app"),
         "test_product": oid("product:tests"),
         "app_target": oid("target:app"),
@@ -130,7 +130,7 @@ def build() -> None:
         fid = oid("fileref:" + path)
         app_source_refs.append((fid, path))
         file_refs.append(
-            f"\t\t{fid} /* {Path(path).name} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type(path)}; path = {q(path.removeprefix('Punktlandung/'))}; sourceTree = \"<group>\"; }};"
+            f"\t\t{fid} /* {Path(path).name} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type(path)}; path = {q(path.removeprefix('NewYearMusic/'))}; sourceTree = \"<group>\"; }};"
         )
     app_resource_refs = []
     for path in APP_RESOURCES:
@@ -138,7 +138,7 @@ def build() -> None:
         name = Path(path).name
         app_resource_refs.append((fid, name))
         file_refs.append(
-            f"\t\t{fid} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type(path)}; path = {q(path.removeprefix('Punktlandung/'))}; sourceTree = \"<group>\"; }};"
+            f"\t\t{fid} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type(path)}; path = {q(path.removeprefix('NewYearMusic/'))}; sourceTree = \"<group>\"; }};"
         )
     app_support_refs = []
     for path in APP_SUPPORT_FILES:
@@ -146,7 +146,7 @@ def build() -> None:
         name = Path(path).name
         app_support_refs.append((fid, name))
         file_refs.append(
-            f"\t\t{fid} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type(path)}; path = {q(path.removeprefix('Punktlandung/'))}; sourceTree = \"<group>\"; }};"
+            f"\t\t{fid} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type(path)}; path = {q(path.removeprefix('NewYearMusic/'))}; sourceTree = \"<group>\"; }};"
         )
     test_source_refs = []
     for path in TEST_SOURCES:
@@ -154,7 +154,7 @@ def build() -> None:
         name = Path(path).name
         test_source_refs.append((fid, name))
         file_refs.append(
-            f"\t\t{fid} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type(path)}; path = {q(path.removeprefix('PunktlandungTests/'))}; sourceTree = \"<group>\"; }};"
+            f"\t\t{fid} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = {file_type(path)}; path = {q(path.removeprefix('NewYearMusicTests/'))}; sourceTree = \"<group>\"; }};"
         )
 
     product_refs = [
@@ -431,7 +431,7 @@ def build() -> None:
         "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "NO",
-        "INFOPLIST_FILE": "Punktlandung/Info.plist",
+        "INFOPLIST_FILE": "NewYearMusic/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks"],
         "MARKETING_VERSION": "1.0",
         "PRODUCT_BUNDLE_IDENTIFIER": BUNDLE_ID,
@@ -459,7 +459,7 @@ def build() -> None:
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_VERSION": SWIFT_VERSION,
         "TARGETED_DEVICE_FAMILY": "1",
-        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Punktlandung.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Punktlandung",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/NewYearMusic.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NewYearMusic",
     }
     test_debug_settings = dict(test_common)
     test_release_settings = dict(test_common)

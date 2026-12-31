@@ -1,5 +1,5 @@
 import XCTest
-@testable import Punktlandung
+@testable import NewYearMusic
 
 final class CuePlannerTests: XCTestCase {
 

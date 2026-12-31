@@ -1,7 +1,7 @@
 {
-  "name": "Punktlandung – Musik auf den Punkt",
-  "short_name": "Punktlandung",
-  "description": "Lege Songs so auf einen Zeitpunkt, dass der richtige Moment genau dann klingt.",
+  "name": "NYM – NewYearMusic",
+  "short_name": "NYM",
+  "description": "NYM (NewYearMusic): Lege Songs so auf einen Zeitpunkt, dass der richtige Moment genau dann klingt.",
   "lang": "de",
   "start_url": "/",
   "scope": "/",

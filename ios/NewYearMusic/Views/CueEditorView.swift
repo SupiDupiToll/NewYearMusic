@@ -229,7 +229,7 @@ struct CueEditorView: View {
         } footer: {
             Text(draft.mode == .single
                  ? "Ein Song startet so, dass seine Zielmarke genau zum Zeitpunkt erklingt."
-                 : "Das Intro endet genau zum Zeitpunkt, das Outro startet im selben Moment. Ist das Intro länger als die Restzeit, steigt Punktlandung automatisch passend ein.")
+                 : "Das Intro endet genau zum Zeitpunkt, das Outro startet im selben Moment. Ist das Intro länger als die Restzeit, steigt NYM automatisch passend ein.")
         }
     }
 

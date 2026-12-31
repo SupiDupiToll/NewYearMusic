@@ -63,7 +63,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Web-Audio-Engine für Punktlandung.
+ * Web-Audio-Engine für NYM (NewYearMusic).
  *
  * Quellen werden auf der AudioContext-Uhr geplant, nicht per Timer. Die
  * sichtbare Phase leitet die Oberfläche aus Wanduhr + idealer Timeline ab;

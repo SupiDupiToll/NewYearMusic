@@ -120,7 +120,7 @@ def write_png(path: Path, rows):
 
 def main():
     root = Path(__file__).resolve().parent.parent
-    out_dir = root / "Punktlandung" / "Assets.xcassets" / "AppIcon.appiconset"
+    out_dir = root / "NewYearMusic" / "Assets.xcassets" / "AppIcon.appiconset"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / "AppIcon-1024.png"
     rows = build_rows()

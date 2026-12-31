@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesize the two original demo tracks for Punktlandung.
+"""Synthesize the two original demo tracks for NYM (NewYearMusic).
 
 Outputs 16-bit stereo WAV files to web/public/demo/. Convert them to MP3 with
 ffmpeg afterwards (see README). No samples, no third-party recordings.
@@ -15,7 +15,7 @@ import wave
 
 SR = 44100
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "Punktlandung", "Resources", "Demo")
+OUT = os.path.join(ROOT, "NewYearMusic", "Resources", "Demo")
 
 
 def db(x: float) -> float:

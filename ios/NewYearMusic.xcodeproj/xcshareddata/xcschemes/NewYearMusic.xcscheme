@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "E3435DDA2687639586BF0B70"
-               BuildableName = "Punktlandung.app"
-               BlueprintName = "Punktlandung"
-               ReferencedContainer = "container:Punktlandung.xcodeproj">
+               BuildableName = "NewYearMusic.app"
+               BlueprintName = "NewYearMusic"
+               ReferencedContainer = "container:NewYearMusic.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,9 +29,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A700229C3AC2DAE057FE5B27"
-               BuildableName = "PunktlandungTests.xctest"
-               BlueprintName = "PunktlandungTests"
-               ReferencedContainer = "container:Punktlandung.xcodeproj">
+               BuildableName = "NewYearMusicTests.xctest"
+               BlueprintName = "NewYearMusicTests"
+               ReferencedContainer = "container:NewYearMusic.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -47,9 +47,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A700229C3AC2DAE057FE5B27"
-               BuildableName = "PunktlandungTests.xctest"
-               BlueprintName = "PunktlandungTests"
-               ReferencedContainer = "container:Punktlandung.xcodeproj">
+               BuildableName = "NewYearMusicTests.xctest"
+               BlueprintName = "NewYearMusicTests"
+               ReferencedContainer = "container:NewYearMusic.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -69,9 +69,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E3435DDA2687639586BF0B70"
-            BuildableName = "Punktlandung.app"
-            BlueprintName = "Punktlandung"
-            ReferencedContainer = "container:Punktlandung.xcodeproj">
+            BuildableName = "NewYearMusic.app"
+            BlueprintName = "NewYearMusic"
+            ReferencedContainer = "container:NewYearMusic.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -86,9 +86,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E3435DDA2687639586BF0B70"
-            BuildableName = "Punktlandung.app"
-            BlueprintName = "Punktlandung"
-            ReferencedContainer = "container:Punktlandung.xcodeproj">
+            BuildableName = "NewYearMusic.app"
+            BlueprintName = "NewYearMusic"
+            ReferencedContainer = "container:NewYearMusic.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

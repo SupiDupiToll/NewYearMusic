@@ -1,6 +1,6 @@
-# Punktlandung
+# NYM (NewYearMusic)
 
-Musik genau auf den Punkt: **Punktlandung** legt einen Song mit Zielmarke oder zwei Songs (Intro + Outro) so auf einen frei wählbaren Zeitpunkt, dass der gewählte Moment – etwa der Drop – genau dann erklingt. Es gibt eine Web-App für den Browser und eine native iPhone-App. Beide arbeiten lokal, ohne Konto, Server oder Telemetrie.
+Musik genau zum richtigen Moment: **NYM** (NewYearMusic) legt einen Song mit Zielmarke oder zwei Songs (Intro + Outro) so auf einen frei wählbaren Zeitpunkt, dass der gewählte Moment – etwa der Drop – genau dann erklingt. Es gibt eine Web-App für den Browser und eine native iPhone-App. Beide arbeiten lokal, ohne Konto, Server oder Telemetrie.
 
 ## Was die App kann
 
@@ -38,11 +38,11 @@ Alles bleibt im Browser (IndexedDB). Für zuverlässige Wiedergabe muss der Tab 
 
 Voraussetzung: macOS mit Xcode 15 oder neuer (iOS-17-SDK) und ein iPhone-Simulator oder -Gerät.
 
-1. `ios/Punktlandung.xcodeproj` in Xcode öffnen.
-2. Schema **Punktlandung** und als Ziel einen iPhone-Simulator (z. B. iPhone 15) wählen.
-3. Für ein echtes Gerät unter *Signing & Capabilities* ein Team setzen (Bundle-ID `de.punktlandung.app`).
+1. `ios/NewYearMusic.xcodeproj` in Xcode öffnen.
+2. Schema **NewYearMusic** und als Ziel einen iPhone-Simulator (z. B. iPhone 15) wählen.
+3. Für ein echtes Gerät unter *Signing & Capabilities* ein Team setzen (Bundle-ID `de.newyearmusic.app`).
 4. Mit `⌘R` starten, in der App **Beispiel-Cue laden** antippen und **Scharf schalten**.
-5. Tests: `⌘U` bzw. `xcodebuild test -project Punktlandung.xcodeproj -scheme Punktlandung -destination 'platform=iOS Simulator,name=iPhone 15'`.
+5. Tests: `⌘U` bzw. `xcodebuild test -project NewYearMusic.xcodeproj -scheme NewYearMusic -destination 'platform=iOS Simulator,name=iPhone 15'`.
 
 Details zu Aufbau, Hintergrundwiedergabe, lokalen Mitteilungen und Grenzen stehen in [`ios/README.md`](ios/README.md). Die iOS-App nutzt SwiftUI und AVAudioEngine, keine externen Pakete. Die Demo-Musik ist auch dort gebündelt.
 
@@ -60,9 +60,9 @@ web/                    Web-App (React 19, TypeScript, Vite 8, Vitest)
   src/styles.css        Designsystem „Zeitpartitur“ inkl. responsiver Regeln
   public/               Demo-Musik, lokale Schriften (OFL), Icons, Manifest
 ios/                    native iPhone-App (SwiftUI, iOS 17+, AVAudioEngine)
-  Punktlandung.xcodeproj/
-  Punktlandung/         Models, Timing/CuePlanner, Audio, Persistence, Design, Views
-  PunktlandungTests/    XCTest-Suite für die Zeitlogik
+  NewYearMusic.xcodeproj/
+  NewYearMusic/         Models, Timing/CuePlanner, Audio, Persistence, Design, Views
+  NewYearMusicTests/    XCTest-Suite für die Zeitlogik
   tools/                Projekt-, Icon- und Demo-Generator sowie statische Prüfung
 scripts/                Synthese der Demo-Musik (Python, Standardbibliothek)
 DESIGN.md               Designsystem und Gestaltungsregeln
@@ -80,7 +80,7 @@ Die zwei zuerst geschriebenen Arbeitspläne (`docs/plans/web.md`, `docs/plans/io
 
 ## Demo-Musik und Schriften
 
-- Die Demo-Tracks „Night Signal“ (24 s) und „First Light“ (30 s) sind mit [`scripts/generate_demo_audio.py`](scripts/generate_demo_audio.py) selbst synthetisiert und als MP3 (160 kbit/s) in `web/public/demo/` bzw. `ios/Punktlandung/Resources/Demo/` gebündelt. Keine fremden Aufnahmen, keine Lizenzfragen.
+- Die Demo-Tracks „Night Signal“ (24 s) und „First Light“ (30 s) sind mit [`scripts/generate_demo_audio.py`](scripts/generate_demo_audio.py) selbst synthetisiert und als MP3 (160 kbit/s) in `web/public/demo/` bzw. `ios/NewYearMusic/Resources/Demo/` gebündelt. Keine fremden Aufnahmen, keine Lizenzfragen.
 - Schriften: **Bricolage Grotesque** (Display, Ziffern) und **Hanken Grotesk** (UI), selbst gehostet unter `web/public/fonts/` mit den SIL-OFL-Lizenztexten `OFL-BricolageGrotesque.txt` und `OFL-HankenGrotesk.txt`. Die iOS-App nutzt die Systemschrift (SF).
 
 ## Was geprüft ist – und was nicht

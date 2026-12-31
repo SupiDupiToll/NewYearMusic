@@ -602,7 +602,7 @@ final class PlaybackEngine {
 
     private func beginBackgroundTaskIfNeeded(secondsUntilStart: TimeInterval) {
         guard secondsUntilStart <= 25, backgroundTask == .invalid else { return }
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "PunktlandungStart") { [weak self] in
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "NewYearMusicStart") { [weak self] in
             Task { @MainActor [weak self] in
                 self?.endBackgroundTask()
             }
@@ -631,9 +631,9 @@ final class PlaybackEngine {
                       !self.isFreePlay,
                       self.cueID == expectedCueID,
                       let expectedCueID else { return }
-                let identifier = "punktlandung-start-\(expectedCueID.uuidString)"
+                let identifier = "newyearmusic-start-\(expectedCueID.uuidString)"
                 let content = UNMutableNotificationContent()
-                content.title = "Punktlandung"
+                content.title = "NYM"
                 content.body = "„\(cueTitle)“ startet jetzt."
                 content.sound = .default
                 let remaining = date.timeIntervalSinceNow
@@ -652,7 +652,7 @@ final class PlaybackEngine {
             scheduledNotificationID = nil
         }
         if let cueID {
-            let identifier = "punktlandung-start-\(cueID.uuidString)"
+            let identifier = "newyearmusic-start-\(cueID.uuidString)"
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier])
         }
     }
@@ -737,7 +737,7 @@ final class PlaybackEngine {
 
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
-            MPMediaItemPropertyArtist: "Punktlandung · \(role.label)",
+            MPMediaItemPropertyArtist: "NYM · \(role.label)",
             MPMediaItemPropertyAlbumTitle: audio.cueTitle,
             MPMediaItemPropertyPlaybackDuration: max(0.1, duration),
             MPNowPlayingInfoPropertyElapsedPlaybackTime: min(max(0, elapsed), max(0.1, duration)),

@@ -1,6 +1,6 @@
 # Designsystem – „Zeitpartitur“
 
-Punktlandung sieht aus wie eine Regiepartitur für einen einzigen musikalischen Moment: dunkle Bühne, helle Papierfläche für die Regie, ein kupferner Taktstrich für das Ziel.
+NYM (NewYearMusic) sieht aus wie eine Regiepartitur für einen einzigen musikalischen Moment: dunkle Bühne, helle Papierfläche für die Regie, ein kupferner Taktstrich für das Ziel.
 
 ## Welt und Haltung
 
@@ -40,7 +40,7 @@ Die iOS-App spiegelt die Welt mit festen Farben in `Design/Theme.swift` (`stageI
 
 ## Raster und Flächen
 
-- **Masthead (72 px):** Wortmarke „Punktlandung“ mit Punkt-Linien-Zeichen, zentrierte Tab-Pille „Bühne / Bibliothek“ (mit Zähler), rechts Live-Uhr mit Limette-Punkt. Ab 961 px bleibt der Masthead oben stehen.
+- **Masthead (72 px):** Wortmarke „NYM“ mit Punkt-Linien-Zeichen, zentrierte Tab-Pille „Bühne / Bibliothek“ (mit Zähler), rechts Live-Uhr mit Limette-Punkt. Ab 961 px bleibt der Masthead oben stehen.
 - **Arbeitsfläche:** zweispaltig `minmax(0, 1fr) clamp(390px, 31vw, 452px)`. Links die Bühne, rechts das Cue-Sheet bzw. die Songbibliothek.
 - **Cue-Sheet ab 961 px:** klebt unter dem Masthead (`top: 72px`, Höhe `calc(100vh − 72px)`). Der Formularbereich scrollt intern; der Speichern-Bereich („Cue speichern“ + „Neuer Cue“) bleibt als feste Fußzeile mit Haarlinie immer sichtbar. Die Songbibliothek scrollt intern.
 - **Stapelung ab 960 px:** Bühne oben, Sheet darunter; der Speichern-Bereich läuft wieder im normalen Fluss. Ab 700 px werden Zeitachse, Formulare und Cue-Liste einspaltig; ab 370 px werden Countdown und Status weiter verkleinert. Geprüfte Breiten: 1440×900, 1024×660, 390×844; kein horizontaler Überlauf ab 320 px.

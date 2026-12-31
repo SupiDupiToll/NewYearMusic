@@ -1,5 +1,5 @@
 /**
- * Reine Zeitmathematik für Punktlandung.
+ * Reine Zeitmathematik für NYM (NewYearMusic).
  *
  * Alle Funktionen hier sind seiteneffektfrei und kennen weder DOM noch Audio.
  * Engine, Oberfläche und Tests verwenden exakt dieselben Pläne.

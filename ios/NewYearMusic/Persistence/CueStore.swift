@@ -19,7 +19,7 @@ enum CueStoreError: LocalizedError {
 }
 
 /// Hält Songs und Cues im Speicher und schreibt sie atomar als JSON in
-/// `Application Support/Punktlandung/state.json`.
+/// `Application Support/NewYearMusic/state.json`.
 @MainActor
 @Observable
 final class CueStore {
@@ -49,7 +49,7 @@ final class CueStore {
         } else {
             let support = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? fileManager.temporaryDirectory
-            root = support.appendingPathComponent("Punktlandung", isDirectory: true)
+            root = support.appendingPathComponent("NewYearMusic", isDirectory: true)
         }
         self.baseDirectory = root
         self.audioDirectory = root.appendingPathComponent("Audio", isDirectory: true)
