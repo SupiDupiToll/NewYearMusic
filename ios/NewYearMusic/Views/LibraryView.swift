@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 /// Library: manage saved cues and imported songs.
@@ -55,11 +56,11 @@ struct LibraryView: View {
                     }
                 }
             }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: [.audio]
-            ) { result in
-                handleImport(result)
+            .sheet(isPresented: $showImporter) {
+                AudioFileImporter { result in
+                    showImporter = false
+                    handleImport(result)
+                }
             }
             .alert(
                 "Notice",

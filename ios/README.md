@@ -5,7 +5,7 @@ Native iPhone app (SwiftUI, iOS 17+) that places local audio files at a freely c
 - **Target hit:** A song starts so that a freely chosen target mark in the song (e.g. the drop) is audible at the chosen time.
 - **Intro + Outro:** The intro ends at the exact time and the outro starts at the same moment. If the intro is longer than the remaining time, the app joins at the right position automatically.
 - **Freely selectable time:** Any date and time, not only New Year's Eve.
-- **Countdown, time score, clear role display** (Intro / Song / Outro) and song selection via the iOS file picker.
+- **Countdown, time score, clear role display** (Intro / Song / Outro) and song selection via the iOS document picker. The picker accepts any file (as a copy), so audio files from third-party providers are selectable; the import checks the format and rejects folders and non-audio files.
 - **Showcase:** A full-screen timer view with only the countdown, a compact cue/target/status caption and a close button; opened from the Stage with **Showcase**.
 - **Local:** Songs, cues and settings stay on the device. No account, no server, no telemetry.
 

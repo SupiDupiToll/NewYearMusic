@@ -9,6 +9,7 @@ struct ImportedAudioInfo {
 }
 
 enum AudioLibraryError: LocalizedError {
+    case notAFile
     case emptyFile
     case tooLarge
     case tooLong
@@ -17,6 +18,8 @@ enum AudioLibraryError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
+        case .notAFile:
+            return "Choose an audio file, not a folder."
         case .emptyFile:
             return "The file is empty."
         case .tooLarge:
@@ -43,6 +46,10 @@ enum AudioLibrary {
         audioDirectory: URL,
         id: UUID
     ) throws -> (relativePath: String, info: ImportedAudioInfo) {
+        var isDirectory: ObjCBool = false
+        if FileManager.default.fileExists(atPath: sourceURL.path, isDirectory: &isDirectory), isDirectory.boolValue {
+            throw AudioLibraryError.notAFile
+        }
         let attributes = try? FileManager.default.attributesOfItem(atPath: sourceURL.path)
         let fileSize = (attributes?[.size] as? NSNumber)?.intValue ?? 0
         guard fileSize > 0 else { throw AudioLibraryError.emptyFile }

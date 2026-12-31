@@ -22,6 +22,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.1",
+          "date": "2026-12-31T12:26:00Z",
+          "localizedDescription": "Fixes audio import: the document picker now accepts any file and copies it into the app; folders and non-audio files are rejected with a clear message.",
+          "downloadURL": "https://github.com/SupiDupiToll/NewYearMusic/releases/download/v1.1/NYM.ipa",
+          "size": 2131955,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.0",
           "date": "2026-12-31T11:50:00Z",
           "localizedDescription": "First release. English interface, Showcase timer, target-mark and intro/outro cues, demo cue.",

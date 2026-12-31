@@ -11,7 +11,7 @@ Music at the exact right moment: **NYM** (NewYearMusic) places one song with a t
 - **Opened too late:** no hidden start. The app offers “From target mark” / “From the start”, or “Outro from the start” / “Join in time”.
 - **Showcase:** A clean full-screen view that shows only the timer. On the web, the **Showcase** button on the Stage hides the masthead, tabs, cue sheet, timeline and actions, requests browser fullscreen and falls back to a full-viewport overlay if fullscreen is declined; leave it with `Esc`, the **Exit showcase** control, or by leaving fullscreen. On iOS, the **Showcase** button on the Stage opens a full-screen cover with the timer and a close button. Audio and cue timing continue unchanged while Showcase is open.
 - **Library:** Songs and cues are stored locally; cues can be opened, duplicated and deleted.
-- **Formats:** MP3, M4A/AAC, WAV, OGG/Opus – anything the browser or iOS can decode. Limits: 50 MB and 20 minutes per file.
+- **Formats:** MP3, M4A/AAC, WAV, OGG/Opus – anything the browser or iOS can decode. Limits: 50 MB and 20 minutes per file. On iOS the document picker accepts any file, because some audio files from third-party providers do not match the system audio type; the app checks the format on import and rejects folders and non-audio files with a clear message.
 
 ## Start the web app
 

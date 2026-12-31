@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 /// Sheet for choosing a song for a cue. Imports audio files through the
@@ -68,11 +69,11 @@ struct TrackPickerView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: [.audio]
-            ) { result in
-                handleImport(result)
+            .sheet(isPresented: $showImporter) {
+                AudioFileImporter { result in
+                    showImporter = false
+                    handleImport(result)
+                }
             }
         }
     }
@@ -135,6 +136,45 @@ struct TrackPickerView: View {
             } catch {
                 importError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             }
+        }
+    }
+}
+
+/// System document picker that lets the user choose any file.
+/// Some audio files (for example from third-party providers) do not match
+/// `UTType.audio`, which greyed them out in the old picker. The import checks
+/// the format afterwards and rejects folders and non-audio files.
+struct AudioFileImporter: UIViewControllerRepresentable {
+    let onCompletion: (Result<URL, Error>) -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onCompletion: onCompletion)
+    }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onCompletion: (Result<URL, Error>) -> Void
+
+        init(onCompletion: @escaping (Result<URL, Error>) -> Void) {
+            self.onCompletion = onCompletion
+        }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            guard let url = urls.first else { return }
+            onCompletion(.success(url))
+        }
+
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            let cancelled = NSError(domain: NSCocoaErrorDomain, code: NSUserCancelledError)
+            onCompletion(.failure(cancelled))
         }
     }
 }
