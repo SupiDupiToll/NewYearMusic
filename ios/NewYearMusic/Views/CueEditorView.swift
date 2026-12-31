@@ -277,7 +277,9 @@ struct CueEditorView: View {
                 WaveformPicker(
                     peaks: track.peaks,
                     duration: track.duration,
-                    markSeconds: $draft.markSeconds
+                    markSeconds: $draft.markSeconds,
+                    trackID: track.id,
+                    audioURL: store.audioURL(for: track)
                 )
             } else {
                 Text("Choose a song first. Then you can set the target mark on the waveform.")
@@ -288,7 +290,7 @@ struct CueEditorView: View {
         } header: {
             Text("Target mark")
         } footer: {
-            Text("Drag the marker to the spot that should play exactly at the target time – for example the drop.")
+            Text("Drag the marker to the spot that should play exactly at the target time – for example the drop. Play around mark lets you hear 3 seconds before to 2.5 seconds after the mark.")
         }
     }
 

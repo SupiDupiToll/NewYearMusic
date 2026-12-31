@@ -14,6 +14,7 @@
 		A30922F7BE92C3529828C74B /* CuePlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C6B776B454C4FF25601BB5 /* CuePlanner.swift */; };
 		EA5F7BA9B52437CEAFFB47ED /* CueStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B785F370599DC28E295D0F91 /* CueStore.swift */; };
 		997A8C04A7C64B8C9915691B /* AudioLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C2323A28120D804DA57F1C /* AudioLibrary.swift */; };
+		167C34B3A9EBE2BCCD64781B /* AudioPreviewPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F861A7D4A156FBF9967F701E /* AudioPreviewPlayer.swift */; };
 		735E5F77A32E8D5D2C9A441B /* PlaybackEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 440D08DC7DCE0B7B51797072 /* PlaybackEngine.swift */; };
 		1E2BB72340B4AAA4AF411D96 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9869E981C14E3CE5D2AB374 /* Theme.swift */; };
 		23B6694E6F77C3901AFE604C /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3723B2AAFAB2D2403E15B80B /* RootView.swift */; };
@@ -48,6 +49,7 @@
 		89C6B776B454C4FF25601BB5 /* CuePlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Timing/CuePlanner.swift; sourceTree = "<group>"; };
 		B785F370599DC28E295D0F91 /* CueStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence/CueStore.swift; sourceTree = "<group>"; };
 		A6C2323A28120D804DA57F1C /* AudioLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio/AudioLibrary.swift; sourceTree = "<group>"; };
+		F861A7D4A156FBF9967F701E /* AudioPreviewPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio/AudioPreviewPlayer.swift; sourceTree = "<group>"; };
 		440D08DC7DCE0B7B51797072 /* PlaybackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio/PlaybackEngine.swift; sourceTree = "<group>"; };
 		B9869E981C14E3CE5D2AB374 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design/Theme.swift; sourceTree = "<group>"; };
 		3723B2AAFAB2D2403E15B80B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/RootView.swift; sourceTree = "<group>"; };
@@ -127,6 +129,7 @@
 				DB0D3E21C34106CCF553B2D4 /* first-light.mp3 */,
 				E2C6CFA0323200EB283C6095 /* Assets.xcassets */,
 				E947040CBABF609765DFB930 /* Track.swift */,
+				F861A7D4A156FBF9967F701E /* AudioPreviewPlayer.swift */,
 			);
 			path = NewYearMusic;
 			sourceTree = "<group>";
@@ -247,6 +250,7 @@
 				A30922F7BE92C3529828C74B /* CuePlanner.swift in Sources */,
 				EA5F7BA9B52437CEAFFB47ED /* CueStore.swift in Sources */,
 				997A8C04A7C64B8C9915691B /* AudioLibrary.swift in Sources */,
+				167C34B3A9EBE2BCCD64781B /* AudioPreviewPlayer.swift in Sources */,
 				735E5F77A32E8D5D2C9A441B /* PlaybackEngine.swift in Sources */,
 				1E2BB72340B4AAA4AF411D96 /* Theme.swift in Sources */,
 				23B6694E6F77C3901AFE604C /* RootView.swift in Sources */,
@@ -373,12 +377,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NewYearMusic/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = de.newyearmusic.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -396,12 +400,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = NewYearMusic/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = de.newyearmusic.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -418,10 +422,10 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = de.newyearmusic.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -437,10 +441,10 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = de.newyearmusic.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

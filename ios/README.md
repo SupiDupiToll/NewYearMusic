@@ -6,6 +6,7 @@ Native iPhone app (SwiftUI, iOS 17+) that places local audio files at a freely c
 - **Intro + Outro:** The intro ends at the exact time and the outro starts at the same moment. If the intro is longer than the remaining time, the app joins at the right position automatically.
 - **Freely selectable time:** Any date and time, not only New Year's Eve.
 - **Countdown, time score, clear role display** (Intro / Song / Outro) and song selection via the iOS document picker. The picker accepts any file (as a copy), so audio files from third-party providers are selectable; the import checks the format and rejects folders and non-audio files.
+- **Audio preview:** In the cue editor, **Play around mark** plays from 3 seconds before to 2.5 seconds after the target mark (with a moving playhead; re-starts when the mark is moved while playing). In the song picker, a play button next to each song plays the first 15 seconds. Preview is disabled while a cue is armed or running.
 - **Showcase:** A full-screen timer view with only the countdown, a compact cue/target/status caption and a close button; opened from the Stage with **Showcase**.
 - **Local:** Songs, cues and settings stay on the device. No account, no server, no telemetry.
 
@@ -78,12 +79,13 @@ ios/
     Persistence/CueStore.swift       JSON state + audio copies, import, demo
     Audio/AudioLibrary.swift         copy, duration, peaks via AVAudioFile
     Audio/PlaybackEngine.swift       AVAudioEngine, host-time scheduling, resync
+    Audio/AudioPreviewPlayer.swift   short previews in the editor and song picker
     Design/Theme.swift               colours, button styles, banners
     Views/RootView.swift             TabView “Stage” / “Library”, editor sheet
     Views/StageView.swift            Stage: countdown, roles, actions, schedule
     Views/ShowcaseView.swift         full-screen timer (Showcase)
     Views/TimelineView.swift         “time score” (CueTimelineView, Canvas)
-    Views/WaveformPicker.swift       target mark selection for single songs
+    Views/WaveformPicker.swift       target mark selection and preview for single songs
     Views/CueEditorView.swift        form sheet for creating/editing
     Views/TrackPickerView.swift      song selection + file import
     Views/LibraryView.swift          manage cues and songs

@@ -4,7 +4,7 @@ Music at the exact right moment: **NYM** (NewYearMusic) places one song with a t
 
 ## What the app can do
 
-- **Target hit (one song):** Set a target mark in the waveform (drag, ±1 s, ±0.1 s). The song starts so that the mark is audible at the chosen time, and keeps playing afterwards.
+- **Target hit (one song):** Set a target mark in the waveform (drag, ±1 s, ±0.1 s). The song starts so that the mark is audible at the chosen time, and keeps playing afterwards. In the iOS cue editor, **Play around mark** previews 3 seconds before to 2.5 seconds after the mark; in the iOS song picker, a play button next to each song previews the first 15 seconds.
 - **Intro + Outro:** The intro ends exactly at the target time and the outro starts at the same moment. If the intro is longer than the remaining time, the app joins at the right position.
 - **Freely selectable time:** Local date and time, with quick picks “In 1 minute”, “In 5 minutes”, “Next hour” and “Midnight”. The time zone is saved with the cue.
 - **Clear states:** Ready, armed, running (intro / song / outro), target reached, target missed, free play, finished, interrupted, error.

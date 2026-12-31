@@ -22,6 +22,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.2",
+          "date": "2026-12-31T12:33:00Z",
+          "localizedDescription": "Adds audio preview: listen around the target mark in the cue editor and preview songs in the song picker.",
+          "downloadURL": "https://github.com/SupiDupiToll/NewYearMusic/releases/download/v1.2/NYM.ipa",
+          "size": 2166387,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.1",
           "date": "2026-12-31T12:26:00Z",
           "localizedDescription": "Fixes audio import: the document picker now accepts any file and copies it into the app; folders and non-audio files are rejected with a clear message.",

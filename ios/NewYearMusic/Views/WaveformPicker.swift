@@ -1,11 +1,17 @@
 import SwiftUI
 
 /// Waveform selector for the target mark in a single-song cue.
-/// Supports dragging, ±1-second buttons and VoiceOver (`adjustableAction`).
+/// Supports dragging, ±1-second buttons, an audio preview around the mark
+/// and VoiceOver (`adjustableAction`).
 struct WaveformPicker: View {
     let peaks: [Float]
     let duration: TimeInterval
     @Binding var markSeconds: TimeInterval
+    let trackID: UUID
+    let audioURL: URL
+
+    @Environment(PlaybackEngine.self) private var engine
+    @State private var preview = AudioPreviewPlayer()
 
     private var maxMark: TimeInterval {
         max(0, duration - 0.05)
@@ -13,6 +19,18 @@ struct WaveformPicker: View {
 
     private var clampedMark: TimeInterval {
         min(max(0, markSeconds), maxMark)
+    }
+
+    private var isPreviewing: Bool {
+        preview.isPlaying && preview.playingTrackID == trackID
+    }
+
+    private var previewWindowStart: TimeInterval {
+        max(0, clampedMark - 3)
+    }
+
+    private var previewWindowEnd: TimeInterval {
+        min(duration, clampedMark + 2.5)
     }
 
     var body: some View {
@@ -30,7 +48,7 @@ struct WaveformPicker: View {
 
             GeometryReader { geometry in
                 let width = max(1, geometry.size.width)
-                let markX = width * CGFloat(clampedMark / max(duration, 0.001))
+                let playheadX = width * CGFloat(min(1, max(0, preview.currentTime / max(duration, 0.001))))
 
                 ZStack(alignment: .topLeading) {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -66,6 +84,15 @@ struct WaveformPicker: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .allowsHitTesting(false)
 
+                    if isPreviewing {
+                        Rectangle()
+                            .fill(Color.primary.opacity(0.85))
+                            .frame(width: 2, height: 112)
+                            .offset(x: playheadX - 1)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+
                     Color.clear
                         .contentShape(Rectangle())
                         .gesture(
@@ -73,6 +100,9 @@ struct WaveformPicker: View {
                                 .onChanged { value in
                                     let ratio = min(1, max(0, value.location.x / width))
                                     markSeconds = min(maxMark, max(0, TimeInterval(ratio) * duration))
+                                }
+                                .onEnded { _ in
+                                    startPreviewIfPlaying(at: clampedMark)
                                 }
                         )
                 }
@@ -126,11 +156,62 @@ struct WaveformPicker: View {
                 .disabled(clampedMark >= maxMark - 0.001)
                 .accessibilityLabel("Move target mark forward one second")
             }
+
+            Button {
+                togglePreview()
+            } label: {
+                Label(isPreviewing ? "Stop preview" : "Play around mark", systemImage: isPreviewing ? "stop.fill" : "play.fill")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+            .tint(Color.signal)
+            .disabled(engine.isActive)
+            .accessibilityLabel(isPreviewing ? "Stop preview" : "Play preview around target mark")
+            .accessibilityHint("Plays from three seconds before the target mark to 2.5 seconds after it.")
+
+            if let message = preview.errorMessage {
+                Label(message, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+
+            if engine.isActive {
+                Text("Preview is unavailable while a cue is armed or running.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.vertical, 4)
+        .onChange(of: trackID) { _, _ in
+            preview.stop()
+        }
+        .onDisappear {
+            preview.stop()
+        }
     }
 
     private func adjust(by delta: TimeInterval) {
-        markSeconds = min(maxMark, max(0, clampedMark + delta))
+        let next = min(maxMark, max(0, clampedMark + delta))
+        markSeconds = next
+        startPreviewIfPlaying(at: next)
+    }
+
+    private func togglePreview() {
+        preview.toggle(
+            trackID: trackID,
+            url: audioURL,
+            from: previewWindowStart,
+            stopAt: previewWindowEnd
+        )
+    }
+
+    private func startPreviewIfPlaying(at mark: TimeInterval) {
+        guard isPreviewing else { return }
+        preview.play(
+            trackID: trackID,
+            url: audioURL,
+            from: max(0, mark - 3),
+            stopAt: min(duration, mark + 2.5)
+        )
     }
 }
