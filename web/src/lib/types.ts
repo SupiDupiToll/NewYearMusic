@@ -54,10 +54,12 @@ export type AppSettings = {
   activeCueId: string | null;
   draft: CueDraft | null;
   lastTab: Tab;
+  onboardingDone: boolean;
 };
 
 export const STORAGE_KEYS = {
   activeCueId: 'activeCueId',
   draft: 'draft',
   lastTab: 'lastTab',
+  onboardingDone: 'onboardingDone',
 } as const;

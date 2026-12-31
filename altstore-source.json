@@ -22,6 +22,14 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.5",
+          "date": "2026-12-31T15:55:00Z",
+          "localizedDescription": "Adds a setup guide (onboarding) on first start: choose flow and songs, set the target mark and time, review and save. Reopen it any time with Setup guide on the Stage. Also includes the Showcase finale fix from 1.4.",
+          "downloadURL": "https://github.com/SupiDupiToll/NewYearMusic/releases/download/v1.5/NYM.ipa",
+          "size": 2342771,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "1.4",
           "date": "2026-12-31T15:25:00Z",
           "localizedDescription": "Showcase finale now starts as soon as the countdown reaches zero: fireworks and the new year number appear even when the cue is not armed.",

@@ -90,6 +90,7 @@ struct StageView: View {
     @Environment(CueStore.self) private var store
     @Environment(PlaybackEngine.self) private var engine
     @Binding var editorContext: CueEditorContext?
+    let onOpenGuide: () -> Void
     @State private var showShowcase = false
 
     var body: some View {
@@ -107,13 +108,18 @@ struct StageView: View {
             }
             .navigationTitle("Stage")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItemGroup(placement: .topBarLeading) {
                     if store.activeCue != nil {
                         Button {
                             showShowcase = true
                         } label: {
                             Label("Showcase", systemImage: "arrow.up.left.and.arrow.down.right")
                         }
+                    }
+                    Button {
+                        onOpenGuide()
+                    } label: {
+                        Label("Setup guide", systemImage: "questionmark.circle")
                     }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {

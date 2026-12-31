@@ -35,6 +35,7 @@ import { Stage } from './components/Stage';
 import { CueSheet } from './components/CueSheet';
 import { LibraryView } from './components/LibraryView';
 import { Showcase } from './components/Showcase';
+import { Onboarding } from './components/Onboarding';
 
 type ToastKind = 'success' | 'error' | 'info';
 interface Toast {
@@ -120,6 +121,7 @@ export default function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [showcase, setShowcase] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const localTz = useMemo(() => localTimeZone(), []);
 
@@ -156,17 +158,19 @@ export default function App() {
     let cancelled = false;
     (async () => {
       try {
-        const [savedTracks, savedCues, activeCueId, savedDraft, savedTab] = await Promise.all([
+        const [savedTracks, savedCues, activeCueId, savedDraft, savedTab, savedOnboardingDone] = await Promise.all([
           getAllTracks(),
           getAllCues(),
           getSetting('activeCueId'),
           getSetting('draft'),
           getSetting('lastTab'),
+          getSetting('onboardingDone'),
         ]);
         if (cancelled) return;
         setTracks(savedTracks);
         setCues(savedCues);
         setTab(savedTab === 'library' ? 'library' : 'stage');
+        if (!savedOnboardingDone && savedCues.length === 0) setShowOnboarding(true);
         if (isDraftLike(savedDraft)) {
           setDraft(savedDraft);
         } else {
@@ -603,6 +607,89 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
 
+  const markOnboardingDone = useCallback(() => {
+    void setSetting('onboardingDone', true).catch(() => undefined);
+  }, []);
+
+  const handleShowGuide = useCallback(() => {
+    previewPlayer.stop();
+    engine.stop();
+    setToast(null);
+    setShowOnboarding(true);
+  }, [engine]);
+
+  const handleOnboardingClose = useCallback(() => {
+    markOnboardingDone();
+    previewPlayer.stop();
+    setShowOnboarding(false);
+  }, [markOnboardingDone]);
+
+  const handleOnboardingDemo = useCallback(async () => {
+    markOnboardingDone();
+    previewPlayer.stop();
+    setShowOnboarding(false);
+    await handleLoadDemo();
+  }, [handleLoadDemo, markOnboardingDone]);
+
+  const handleImportForOnboarding = useCallback(
+    (file: File) => importAudio(file, 'library'),
+    [importAudio],
+  );
+
+  const handleOnboardingComplete = useCallback(
+    async (input: CueDraft): Promise<string | null> => {
+      if (busy !== null) return 'Please wait until the current action is finished.';
+      const currentIssues = validateCueInput(
+        { title: input.title, timing: input.timing, targetAt: input.targetAt },
+        durations,
+      );
+      const first = Object.values(currentIssues)[0];
+      if (first) return first;
+      setBusy('save');
+      try {
+        const timestamp = Date.now();
+        const timing =
+          input.timing.mode === 'single'
+            ? {
+                mode: 'single' as const,
+                trackId: input.timing.trackId,
+                markSeconds: Math.round(input.timing.markSeconds * 100) / 100,
+              }
+            : {
+                mode: 'pair' as const,
+                introTrackId: input.timing.introTrackId,
+                outroTrackId: input.timing.outroTrackId,
+              };
+        const cue: Cue = {
+          id: newId(),
+          title: input.title.trim(),
+          timing,
+          targetAt: input.targetAt,
+          timeZone: input.timeZone,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        };
+        await putCue(cue);
+        await setSetting('activeCueId', cue.id);
+        await setSetting('onboardingDone', true);
+        setCues((prev) => [...prev, cue]);
+        setDraft(draftFromCue(cue));
+        setAttempted(false);
+        setTab('stage');
+        previewPlayer.stop();
+        setShowOnboarding(false);
+        notify('success', 'Cue saved. Arm it on the Stage when you are ready.');
+        window.scrollTo(0, 0);
+        return null;
+      } catch (error) {
+        return errorMessage(error, 'The cue could not be saved.');
+      } finally {
+        setBusy(null);
+      }
+    },
+    [busy, durations, notify],
+  );
+
   const handleShowcase = useCallback(() => {
     previewPlayer.stop();
     setToast(null);
@@ -625,6 +712,20 @@ export default function App() {
           <p className="boot-text">Loading library…</p>
         </div>
       </div>
+    );
+  }
+
+  if (showOnboarding) {
+    return (
+      <Onboarding
+        tracks={tracks}
+        now={now}
+        previewDisabled={cuePlaybackActive}
+        onImport={handleImportForOnboarding}
+        onComplete={handleOnboardingComplete}
+        onLoadDemo={() => void handleOnboardingDemo()}
+        onClose={handleOnboardingClose}
+      />
     );
   }
 
@@ -667,10 +768,22 @@ export default function App() {
             {cues.length > 0 && <span className="tab-count">{cues.length}</span>}
           </button>
         </nav>
-        <div className="live-clock" aria-label={`Current time: ${formatLiveClock(now, localTz)}`}>
-          <span className="clock-dot" aria-hidden="true" />
-          <span className="clock-full">{formatLiveClock(now, localTz)}</span>
-          <span className="clock-short">{formatClock(now, localTz)}</span>
+        <div className="masthead-right">
+          <button
+            type="button"
+            className="masthead-guide"
+            onClick={handleShowGuide}
+            aria-label="Open setup guide"
+            title="Setup guide"
+          >
+            <Icon name="info" size={17} />
+            <span>Guide</span>
+          </button>
+          <div className="live-clock" aria-label={`Current time: ${formatLiveClock(now, localTz)}`}>
+            <span className="clock-dot" aria-hidden="true" />
+            <span className="clock-full">{formatLiveClock(now, localTz)}</span>
+            <span className="clock-short">{formatClock(now, localTz)}</span>
+          </div>
         </div>
       </header>
 
